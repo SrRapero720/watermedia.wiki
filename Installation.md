@@ -1,4 +1,3 @@
-# Installation
 _Docs are forge only, but also supports fabric_
 
 **CurseMaven**
