@@ -1,5 +1,4 @@
 # Installation
-_Docs are forge only, but also supports fabric_
 
 Usage for JitPack.io repositories
 Add jitpack.io in your repository list (build.gradle)
