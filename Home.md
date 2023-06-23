@@ -1,31 +1,29 @@
 # Installation
 
-Usage for JitPack.io repositories
-Add jitpack.io in your repository list (build.gradle)
+For practical reasons, the best method implement WaterMedia on your gradle is use CurseMaven
+CurseMaven is a maven repository based on CurseForge files.
 
 ```gradle
 repositories {
     // ...
-    maven { url 'https://jitpack.io' }
     maven {
         url "https://www.cursemaven.com"
         content { includeGroup "curse.maven" }
     }
 }
 ```
-Now you can use any WATERMeDIA release or a direct branch
-Check [Tags](https://github.com/SrRapero720/watermedia/tags) or all [Branchs](https://github.com/SrRapero720/watermedia/branches)
-to choose the right version, this example uses tag `1.2.14`
+
+Now you can implement WaterMedia
+Check the latest version here: [CurseForge - WATERMeDIA](https://www.curseforge.com/minecraft/mc-mods/watermedia/files)
+The best option to gestionate watermedia version is put mod version inside your `gradle.properties` to avoid your ``build.gradle``
 
 ```gradle
+watermediaversion = '4600199'
 dependencies {
-    implementation 'com.github.SrRapero720:watermedia:1.2.14'
-}
-```
+     // FORGE
+     implementation fg.deobf("curse.maven:watermedia-869524:${watermediaversion}")
 
-To use latest build with latest changes use instead snapshot build (main branch is the latest/untested version)
-```gradle
-dependencies {
-     implementation 'com.github.SrRapero720:watermedia:main-SNAPSHOT'
+     // FABRIC
+     modImplementation "curse.maven:watermedia-869524:4600199"
 }
 ```
