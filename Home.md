@@ -1,33 +1,32 @@
 # Installation
 _Docs are forge only, but also supports fabric_
 
-**CurseMaven**
-You can easy install WATERMeDIA using CurseMaven repository.
-First, set-up your maven in your repositories
+Usage for JitPack.io repositories
+Add jitpack.io in your repository list (build.gradle)
 
 ```gradle
 repositories {
-    // jcenter()
-    // mavenCentral()
-    // maven { url "https://repo.spongepowered.org/maven" }
-    // maven { url "https://maven.tterrag.com/" }
-    // maven { url 'https://jitpack.io' }
+    // ...
+    maven { url 'https://jitpack.io' }
     maven {
         url "https://www.cursemaven.com"
         content { includeGroup "curse.maven" }
     }
 }
 ```
+Now you can use any WATERMeDIA release or a direct branch
+Check [Tags](https://github.com/SrRapero720/watermedia/tags) or all [Branchs](https://github.com/SrRapero720/watermedia/branches)
+to choose the right version, this example uses tag `1.2.13`
 
-
-Then you have to set WATERMeDIA version
-check out the latest version here: https://www.curseforge.com/minecraft/mc-mods/watermedia/files
 ```gradle
 dependencies {
-    minecraft 'net.minecraftforge:forge:1.18.2-40.2.7'
-    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
-
-    implementation fg.deobf("curse.maven:watermedia-869524:${watermediaversion}")
+    implementation 'com.github.SrRapero720:watermedia:1.2.13'
 }
+```
 
+To use latest build with latest changes use instead snapshot build (main branch is the latest/untested version)
+```gradle
+dependencies {
+     implementation 'com.github.SrRapero720:watermedia:main-SNAPSHOT'
+}
 ```
