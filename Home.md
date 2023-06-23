@@ -15,11 +15,11 @@ repositories {
 ```
 Now you can use any WATERMeDIA release or a direct branch
 Check [Tags](https://github.com/SrRapero720/watermedia/tags) or all [Branchs](https://github.com/SrRapero720/watermedia/branches)
-to choose the right version, this example uses tag `1.2.13`
+to choose the right version, this example uses tag `1.2.14`
 
 ```gradle
 dependencies {
-    implementation 'com.github.SrRapero720:watermedia:1.2.13'
+    implementation 'com.github.SrRapero720:watermedia:1.2.14'
 }
 ```
 
