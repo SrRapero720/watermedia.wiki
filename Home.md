@@ -24,6 +24,6 @@ dependencies {
      implementation fg.deobf("curse.maven:watermedia-869524:${watermediaversion}")
 
      // FABRIC
-     modImplementation "curse.maven:watermedia-869524:4600199"
+     modImplementation "curse.maven:watermedia-869524:${watermediaversion}"
 }
 ```
