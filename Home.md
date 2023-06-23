@@ -31,7 +31,7 @@ dependencies {
 # Basics
 Introducing basic classes you could need.
 
-### WaterMediaAPI
+## WaterMediaAPI
 This is the base class for everything player-related
 This class is a empty class with static methods to provide a centralized access to internal code
 and some other tools.
@@ -43,7 +43,7 @@ Contains
 - URL patcher
 - VLC utility
 
-### VideoLanPlayer
+## VideoLanPlayer
 API player working over `CallbackMediaPlayerComponent`. This player do everything for you (URL patching, Threading start/release methodsm, event handling, etc.
 
 Event handling is quite the most thing broken on forge environments, so try to not use Native Callbacks.
