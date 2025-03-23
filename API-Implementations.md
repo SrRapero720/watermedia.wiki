@@ -11,7 +11,9 @@ To load the picture, you must do the next steps
 2. Check the status using `ImageCache#getStatus()`: must be waiting to load the image
 3. Load the picture using `ImageCache#load()`
 4. Stay checking the status until it was `READY` or `FAILED`
-  - If status is `READY` you can get the `image.ImageRenderer` using `ImageCache#getRenderer()` NOTE: If the result is a , result will be `READY`, 
+  - If status is `READY` you can get the `image.ImageRenderer` using `ImageCache#getRenderer()` NOTE: If the result `ImageCache#isVideo()`, result will still be `READY`, and by default the renderer will be the "Failed to Load VLC" picture, you can handle isVideo to create a new media player, 
   - If status is `FAILED` you can get the Exception causing it using `ImageCache#getException()`
 
 # Video
+You can create a VideoPlayer using `new player.videolan.VideoPlayer(MediaPlayerFactory, Executor)`
+To start the playback, use `VideoPlayer#start(URI)`
