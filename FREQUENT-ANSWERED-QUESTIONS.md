@@ -15,3 +15,10 @@
 
 **🍎 MAC OS**
 - Download for MacOS: [from VideoLAN](https://www.videolan.org/vlc/download-macosx.html) (**NOTE: select universal binaries**)
+
+# LINKS SAYS IT WAS INVALID
+**📺 YOUTUBE**
+- See [#120](https://github.com/WaterMediaTeam/watermedia/issues/120)
+
+**📺 GOOGLE DRIVE**
+- See [#90](https://github.com/WaterMediaTeam/watermedia/issues/90)
