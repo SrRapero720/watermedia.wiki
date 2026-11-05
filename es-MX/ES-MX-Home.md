@@ -18,9 +18,8 @@ Cada ejemplo de esta guía es un fragmento de integración: variables como `rend
 > [!IMPORTANT]
 > Este esquema no aplica a las APIs experimentales ni al código interno
 
-Muchos devs usan el esquema base y la mayoría se queda un buen rato en 0.x.y, clasificando reescrituras
-como parches; aquí la regla está más clara que el agua. Este esquema te ayuda a identificar qué implica subir cada
-número
+Muchos devs usan el esquema base y la mayoría se queda un buen rato en 0.x.y, clasificando reescrituras como parches;
+aquí la regla está más clara que el agua. Este esquema te ayuda a identificar qué implica subir cada número
 
 **ESQUEMA DE INCREMENTOS**
 ``X.Y.Z-<channel>.W``

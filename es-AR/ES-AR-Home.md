@@ -1,10 +1,8 @@
 # 🦆 INTRODUCCIÓN
-WATERMeDIA es una librería con una API multimedia para reproducir, decodificar, codificar y manejar video,
-audio e imágenes. Usarla es bastante simple si ya laburaste con librerías como ExoPlayer
-(en Android) o VLCJ, pero acá todo está mucho más enfocado, automatizado y listo para usar,
-así que nunca te tenés que pelear con detalles muy avanzados y técnicos como la cantidad de buffers, los planos por
-cuadro,
-el orden de bytes o los strides de los datos.
+WATERMeDIA es una librería con una API multimedia para reproducir, decodificar, codificar y manejar video, audio e
+imágenes. Usarla es bastante simple si ya laburaste con librerías como ExoPlayer (en Android) o VLCJ, pero acá todo está
+mucho más enfocado, automatizado y listo para usar, así que nunca te tenés que pelear con detalles muy avanzados y
+técnicos como la cantidad de buffers, los planos por cuadro, el orden de bytes o los strides de los datos.
 
 Resuelve links multimedia (YouTube, Twitch, archivos directos y muchos más), los decodifica y le pasa los
 cuadros a tu motor gráfico (OpenGL, Vulkan, AWT, JavaFX) y el sonido a tu motor de audio

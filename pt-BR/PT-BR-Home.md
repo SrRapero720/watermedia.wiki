@@ -29,8 +29,7 @@ como patches; aqui a regra é clara como água. Este esquema ajuda a identificar
 - ``Z``: Hotfix, Melhorias, API nova e Anotações de depreciação, nada que quebre.
 - ``<channel>``: Canais ALPHA ou BETA; a release não usa este sufixo de versão
   - Obs.: em alguns cenários de pior caso, este sufixo pode ser omitido de propósito, os modloaders não lidam bem com
-    ele
-    e costumam quebrar os intervalos de versão.
+    ele e costumam quebrar os intervalos de versão.
 - ``W``: Lançamento da versão ALPHA ou BETA, omitido no canal release
 
 Isso é uma GARANTIA de que NENHUMA MUDANÇA QUE QUEBRE ALGO VAI ENTRAR NOS BUMPS DE ``Z``, então é seguro você exigir
