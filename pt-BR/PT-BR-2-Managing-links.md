@@ -1,9 +1,11 @@
 # 2. GERENCIAMENTO DE LINKS
 
 > [!NOTE]
-> Configurável: `platforms.allowMatureContent`, `searchLimit`, `searchCleanupInterval`, `biliBiliCookie` e `player.mrlCleanupInterval`. Veja os comentários deles em `config/watermedia.toml`.
+> Configurável: `platforms.allowMatureContent`, `searchLimit`, `searchCleanupInterval`, `biliBiliCookie` e
+> `player.mrlCleanupInterval`. Veja os comentários deles em `config/watermedia.toml`.
 
-Um MRL (Multimedia Resource Location) transforma qualquer link na mídia que ele contém: uma ou mais fontes, cada uma com as suas qualidades, faixas de áudio e metadados. Ele é resolvido em segundo plano e fica em cache.
+Um MRL (Multimedia Resource Location) transforma qualquer link na mídia que ele contém: uma ou mais fontes, cada uma com
+as suas qualidades, faixas de áudio e metadados. Ele é resolvido em segundo plano e fica em cache.
 
 ## 2.1 RESOLUÇÃO DE LINKS
 
@@ -39,7 +41,8 @@ List<Track> dubs = video.audioTracks();                      // SEPARATE AUDIO T
 MediaPlayer player = PlayerAPI.player(mrl, 1, gfx, sfx);     // PLAY THE SOURCE AT INDEX 1 (SEE PLAYING MEDIA)
 ```
 
-Um link direto falha quando o servidor responde com um status de erro, uma página web ou um script; playlists HLS abrem como um único vídeo e playlists IPTV como uma fonte por canal.
+Um link direto falha quando o servidor responde com um status de erro, uma página web ou um script; playlists HLS abrem
+como um único vídeo e playlists IPTV como uma fonte por canal.
 
 ## 2.2 PLATAFORMAS
 
@@ -51,9 +54,11 @@ Os links destas plataformas são resolvidos logo de cara:
 - 🖼️ Imgur, Lightshot, Medal, Streamable, Sendvid
 - 📁 Google Drive, Dropbox, MediaFire
 - 🔞 PornHub (só com `platforms.allowMatureContent` ativado)
-- 🔗 Links diretos para qualquer vídeo, música, imagem ou playlist, arquivos locais e [links `water://`](#24-o-protocolo-water)
+- 🔗 Links diretos para qualquer vídeo, música, imagem ou playlist, arquivos locais e
+  [links `water://`](#24-o-protocolo-water)
 
-YouTube, SoundCloud, Facebook e Instagram tocam pelo _yt-dlp_, que exige o Binaries. O BiliBili toca até 480p, ou até 1080p (8K com VIP) com o seu cookie de sessão em `platforms.biliBiliCookie`.
+YouTube, SoundCloud, Facebook e Instagram tocam pelo _yt-dlp_, que exige o Binaries. O BiliBili toca até 480p, ou até
+1080p (8K com VIP) com o seu cookie de sessão em `platforms.biliBiliCookie`.
 
 ```java
 Platform.Resolution resolved = PlatformAPI.fetch(uri);       // THE RESOLUTION WITHOUT AN MRL, FOR TOOLS; null WHEN NO PLATFORM HANDLES THE LINK
@@ -76,11 +81,13 @@ PlatformAPI.register(new Platform() {
 });
 ```
 
-Qualquer outra falha da sua plataforma também é uma `PlatformException`, e um álbum ou playlist pula um item com problema em vez de falhar inteiro.
+Qualquer outra falha da sua plataforma também é uma `PlatformException`, e um álbum ou playlist pula um item com
+problema em vez de falhar inteiro.
 
 ## 2.3 BUSCA
 
-YouTube (com o Binaries), Twitch, Kick e Imgur buscam por palavra-chave, e a sua plataforma entra no grupo sobrescrevendo `search(query, limit)`.
+YouTube (com o Binaries), Twitch, Kick e Imgur buscam por palavra-chave, e a sua plataforma entra no grupo
+sobrescrevendo `search(query, limit)`.
 
 ```java
 List<PlatformResult> results = PlatformAPI.search("lofi");   // RETURNS AT ONCE; THE LIST FILLS AS PLATFORMS ANSWER
@@ -91,7 +98,8 @@ for (final PlatformResult hit: results) {
 List<PlatformResult> fresh = PlatformAPI.search("lofi", true); // ASK THE PLATFORMS AGAIN INSTEAD OF THE CACHE
 ```
 
-Uma nova consulta substitui a que está em andamento, e uma consulta que parece ser a anterior ainda sendo digitada espera um instante pela próxima tecla. Twitch e Kick só listam canais que estão ao vivo agora.
+Uma nova consulta substitui a que está em andamento, e uma consulta que parece ser a anterior ainda sendo digitada
+espera um instante pela próxima tecla. Twitch e Kick só listam canais que estão ao vivo agora.
 
 ## 2.4 O PROTOCOLO WATER
 
@@ -105,9 +113,12 @@ Os links remote e global carregam o ID de arquivo que o servidor deu, não um ca
 
 ## 2.5 CONFIANÇA HTTPS E CREDENCIAIS
 
-O HTTPS funciona de cara com qualquer certificado em que o Java já confia. A reprodução confere cada certificado contra o truststore da JVM que o WATERMeDIA lê quando inicia, e essa verificação nunca é desligada.
+O HTTPS funciona de cara com qualquer certificado em que o Java já confia. A reprodução confere cada certificado contra
+o truststore da JVM que o WATERMeDIA lê quando inicia, e essa verificação nunca é desligada.
 
-Para usar um certificado autoassinado ou a sua própria autoridade certificadora, importe-o num truststore e aponte o Java para ele antes de o WATERMeDIA iniciar (dentro do Minecraft, adicione as mesmas opções `-D` aos argumentos da JVM do launcher):
+Para usar um certificado autoassinado ou a sua própria autoridade certificadora, importe-o num truststore e aponte o
+Java para ele antes de o WATERMeDIA iniciar (dentro do Minecraft, adicione as mesmas opções `-D` aos argumentos da JVM
+do launcher):
 
 ```shell
 keytool -importcert -alias my-server -file my-server.crt -keystore my-truststore.jks -storepass changeit -noprompt
@@ -116,4 +127,5 @@ java -Djavax.net.ssl.trustStore=my-truststore.jks -Djavax.net.ssl.trustStorePass
 
 - Um truststore vazio ou quebrado impede o _FFmpeg_ de iniciar, então o vídeo fica desligado até ele ser corrigido.
 - Uma build personalizada do _FFmpeg_ precisa do mesmo suporte a TLS da build incluída.
-- Os headers de login e os cookies (`Authorization`, `Cookie`, `X-WaterMedia-Token`) só chegam ao servidor da primeira requisição, nunca a um redirecionamento para outro, e os redirecionamentos só podem apontar para links http ou https.
+- Os headers de login e os cookies (`Authorization`, `Cookie`, `X-WaterMedia-Token`) só chegam ao servidor da primeira
+  requisição, nunca a um redirecionamento para outro, e os redirecionamentos só podem apontar para links http ou https.

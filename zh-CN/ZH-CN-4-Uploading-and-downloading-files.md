@@ -1,10 +1,12 @@
 # 4. 上传与下载文件
 
 > [!WARNING]
-> 服务器使用的是明文 HTTP：面向互联网时，请把它放在你自己的 HTTPS 代理后面。使用默认令牌时，它拒绝在 `127.0.0.1` 以外的地址上监听；每次更新服务器时更换令牌，可以防止陌生人上传。
+> 服务器使用的是明文 HTTP：面向互联网时，请把它放在你自己的 HTTPS 代理后面。使用默认令牌时，它拒绝在 `127.0.0.1`
+> 以外的地址上监听；每次更新服务器时更换令牌，可以防止陌生人上传。
 
 > [!NOTE]
-> 可配置项：`network.server`、`serverBindAddress`、`serverPort`、`remoteUrl`、`token`、`maxServerRequests`、`serverTimeout`、`maxUploadSize` 和 `maxStorageSize`。请查看 `config/watermedia.toml` 中它们的注释。
+> 可配置项：`network.server`、`serverBindAddress`、`serverPort`、`remoteUrl`、`token`、`maxServerRequests`、
+> `serverTimeout`、`maxUploadSize` 和 `maxStorageSize`。请查看 `config/watermedia.toml` 中它们的注释。
 
 可选的文件服务器会存储你的玩家上传的文件，并通过 `water://remote/<id>` 链接分享给所有人。使用方法：
 
@@ -27,14 +29,16 @@ if (status.completed()) {
 }
 ```
 
-`NetworkAPI.upload` 在后台上传，并为每个文件返回一个 `UploadStatus`：`percentage()` 和 `displaySpeed()` 跟踪传输进度，`cancel()` 停止传输，`error()` 说明失败的原因。
+`NetworkAPI.upload` 在后台上传，并为每个文件返回一个 `UploadStatus`：`percentage()` 和 `displaySpeed()`
+跟踪传输进度，`cancel()` 停止传输，`error()` 说明失败的原因。
 
 ## 4.2 下载
 
 > [!NOTE]
 > 可配置项：`network.timeout`、`maxRedirects` 和 `maxTextBytes`。请查看 `config/watermedia.toml` 中它们的注释。
 
-像播放其他任何链接一样播放远程文件：`PlayerAPI.mrl("water://remote/<id>")`。对于普通的 HTTP 工作，`NetRequest`（位于 `org.watermedia.api.util`）会以与播放相同的安全规则发送一个请求：
+像播放其他任何链接一样播放远程文件：`PlayerAPI.mrl("water://remote/<id>")`。对于普通的 HTTP 工作，`NetRequest`（位于
+`org.watermedia.api.util`）会以与播放相同的安全规则发送一个请求：
 
 ```java
 try (NetRequest request = new NetRequest("https://example.com/pack.zip").httpsOnly().maxBytes(64L * 1024 * 1024)) {
@@ -45,4 +49,5 @@ try (NetRequest request = new NetRequest("https://example.com/pack.zip").httpsOn
 
 - `download(path, sha256)` 会写入一个新文件并校验它，任何环节失败时都会删除该文件。
 - 每个请求只发送一次：在同一个线程上配置它、调用 `send()` 并读取响应。
-- 遇到错误状态时，`text()` 和 `inputStream()` 会返回响应体而不是抛出异常，`json(type)` 在响应体是 JSON 时会绑定它（其他类型则返回 null）；请检查 `statusCode()`。
+- 遇到错误状态时，`text()` 和 `inputStream()` 会返回响应体而不是抛出异常，`json(type)` 在响应体是 JSON
+  时会绑定它（其他类型则返回 null）；请检查 `statusCode()`。

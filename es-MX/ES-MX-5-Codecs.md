@@ -1,12 +1,15 @@
 # 5. CÓDECS
 
 > [!WARNING]
-> Experimental: `decode`, `reader`, `sniff` y `encoder` pueden cambiar en cualquier actualización, así que no los uses en tus mods todavía (mira [paquetes públicos e internos](ES-MX-1-Startup#12-paquetes-públicos-e-internos)).
+> Experimental: `decode`, `reader`, `sniff` y `encoder` pueden cambiar en cualquier actualización, así que no los uses
+> en tus mods todavía (mira [paquetes públicos e internos](ES-MX-1-Startup#12-paquetes-públicos-e-internos)).
 
 > [!NOTE]
-> Configurable: `codecs.maxImageSourceSize`, `codecs.png.failOnCorruptedData`, `codecs.png.useBKGDChunk`, `codecs.svg.maxSize` y `codecs.vp8.brokenTokens`. Mira sus comentarios en `config/watermedia.toml`.
+> Configurable: `codecs.maxImageSourceSize`, `codecs.png.failOnCorruptedData`, `codecs.png.useBKGDChunk`,
+> `codecs.svg.maxSize` y `codecs.vp8.brokenTokens`. Mira sus comentarios en `config/watermedia.toml`.
 
-`CodecsAPI` entrega un decodificador (`ImageReader`) y un codificador (`Encoder`). Las imágenes, fijas o animadas, usan nuestros propios códecs en Java puro y no necesitan arranque ni _FFmpeg_; el video pasa por _FFmpeg_.
+`CodecsAPI` entrega un decodificador (`ImageReader`) y un codificador (`Encoder`). Las imágenes, fijas o animadas, usan
+nuestros propios códecs en Java puro y no necesitan arranque ni _FFmpeg_; el video pasa por _FFmpeg_.
 
 ## 5.1 DECODIFICADORES
 
@@ -58,11 +61,14 @@ try {
 }
 ```
 
-Algunos formatos que `sniff` reconoce como imágenes (BMP, TIFF, AVIF...) todavía no tienen decodificador. Para tus propios motores, `new BcReader(buffer)` lee los bloques comprimidos BC1, BC3 y BC7 de una textura DDS; los motores integrados todavía no los dibujan.
+Algunos formatos que `sniff` reconoce como imágenes (BMP, TIFF, AVIF...) todavía no tienen decodificador. Para tus
+propios motores, `new BcReader(buffer)` lee los bloques comprimidos BC1, BC3 y BC7 de una textura DDS; los motores
+integrados todavía no los dibujan.
 
 ### Video
 
-El video y el audio se decodifican dentro de los reproductores: crea uno con `PlayerAPI.player` (mira [reproducción multimedia](ES-MX-3-Playing-media#3-reproducción-multimedia)).
+El video y el audio se decodifican dentro de los reproductores: crea uno con `PlayerAPI.player` (mira
+[reproducción multimedia](ES-MX-3-Playing-media#3-reproducción-multimedia)).
 
 ## 5.2 CODIFICADORES
 
@@ -71,7 +77,8 @@ Set<VideoCodec> videoCodecs = Container.MP4.video();         // WHAT EACH CONTAI
 Set<AudioCodec> audioCodecs = Container.MP4.audio();         // DOESN'T FIT IS REFUSED BEFORE THE FILE IS TOUCHED
 ```
 
-Cada codificador recibe un cuadro por llamada, en el formato de `Encoder.Video`, con timestamps en microsegundos que siempre van en aumento; cada cuadro dura hasta el siguiente. Alimenta cada codificador desde un solo hilo.
+Cada codificador recibe un cuadro por llamada, en el formato de `Encoder.Video`, con timestamps en microsegundos que
+siempre van en aumento; cada cuadro dura hasta el siguiente. Alimenta cada codificador desde un solo hilo.
 
 ### Imágenes fijas y animadas
 

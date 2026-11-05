@@ -1,12 +1,15 @@
 # 5. 编解码器
 
 > [!WARNING]
-> 实验性功能：`decode`、`reader`、`sniff` 和 `encoder` 可能在任何更新中发生变化，所以暂时不要在你的模组中使用它们（见[公开包与内部包](ZH-CN-1-Startup#12-公开包与内部包)）。
+> 实验性功能：`decode`、`reader`、`sniff` 和 `encoder`
+> 可能在任何更新中发生变化，所以暂时不要在你的模组中使用它们（见[公开包与内部包](ZH-CN-1-Startup#12-公开包与内部包)）。
 
 > [!NOTE]
-> 可配置项：`codecs.maxImageSourceSize`、`codecs.png.failOnCorruptedData`、`codecs.png.useBKGDChunk`、`codecs.svg.maxSize` 和 `codecs.vp8.brokenTokens`。请查看 `config/watermedia.toml` 中它们的注释。
+> 可配置项：`codecs.maxImageSourceSize`、`codecs.png.failOnCorruptedData`、`codecs.png.useBKGDChunk`、
+> `codecs.svg.maxSize` 和 `codecs.vp8.brokenTokens`。请查看 `config/watermedia.toml` 中它们的注释。
 
-`CodecsAPI` 提供解码器（`ImageReader`）和编码器（`Encoder`）。图片无论静态还是动态，都使用我们自己的纯 Java 编解码器，既不需要启动，也不需要 _FFmpeg_；视频则交给 _FFmpeg_。
+`CodecsAPI` 提供解码器（`ImageReader`）和编码器（`Encoder`）。图片无论静态还是动态，都使用我们自己的纯 Java
+编解码器，既不需要启动，也不需要 _FFmpeg_；视频则交给 _FFmpeg_。
 
 ## 5.1 解码器
 
@@ -58,7 +61,8 @@ try {
 }
 ```
 
-`sniff` 能识别为图片的某些格式（BMP、TIFF、AVIF……）还没有解码器。对于你自己的引擎，`new BcReader(buffer)` 可以读取 DDS 纹理中压缩的 BC1、BC3 和 BC7 块；内置引擎暂时还不能绘制它们。
+`sniff` 能识别为图片的某些格式（BMP、TIFF、AVIF……）还没有解码器。对于你自己的引擎，`new BcReader(buffer)` 可以读取 DDS
+纹理中压缩的 BC1、BC3 和 BC7 块；内置引擎暂时还不能绘制它们。
 
 ### 视频
 
@@ -71,7 +75,8 @@ Set<VideoCodec> videoCodecs = Container.MP4.video();         // WHAT EACH CONTAI
 Set<AudioCodec> audioCodecs = Container.MP4.audio();         // DOESN'T FIT IS REFUSED BEFORE THE FILE IS TOUCHED
 ```
 
-每个编码器每次调用接收一帧，格式为 `Encoder.Video` 中指定的格式，时间戳以微秒为单位且持续递增；每一帧会一直持续到下一帧。请从单个线程向每个编码器输送数据。
+每个编码器每次调用接收一帧，格式为 `Encoder.Video`
+中指定的格式，时间戳以微秒为单位且持续递增；每一帧会一直持续到下一帧。请从单个线程向每个编码器输送数据。
 
 ### 静态与动态图片
 

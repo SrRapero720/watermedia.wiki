@@ -1,9 +1,11 @@
 # 2. MANEJO DE ENLACES
 
 > [!NOTE]
-> Configurable: `platforms.allowMatureContent`, `searchLimit`, `searchCleanupInterval`, `biliBiliCookie` y `player.mrlCleanupInterval`. Mira sus comentarios en `config/watermedia.toml`.
+> Configurable: `platforms.allowMatureContent`, `searchLimit`, `searchCleanupInterval`, `biliBiliCookie` y
+> `player.mrlCleanupInterval`. Mira sus comentarios en `config/watermedia.toml`.
 
-Un MRL (Multimedia Resource Location) convierte cualquier enlace en el contenido que guarda: una o más fuentes, cada una con sus calidades, pistas de audio y metadatos. Se resuelve en segundo plano y se queda en caché.
+Un MRL (Multimedia Resource Location) convierte cualquier enlace en el contenido que guarda: una o más fuentes, cada una
+con sus calidades, pistas de audio y metadatos. Se resuelve en segundo plano y se queda en caché.
 
 ## 2.1 RESOLVER ENLACES
 
@@ -39,7 +41,8 @@ List<Track> dubs = video.audioTracks();                      // SEPARATE AUDIO T
 MediaPlayer player = PlayerAPI.player(mrl, 1, gfx, sfx);     // PLAY THE SOURCE AT INDEX 1 (SEE PLAYING MEDIA)
 ```
 
-Un enlace directo falla cuando el servidor responde con un estado de error, una página web o un script; las listas de reproducción HLS se abren como un solo video y las de IPTV como una fuente por canal.
+Un enlace directo falla cuando el servidor responde con un estado de error, una página web o un script; las listas de
+reproducción HLS se abren como un solo video y las de IPTV como una fuente por canal.
 
 ## 2.2 PLATAFORMAS
 
@@ -51,9 +54,11 @@ Los enlaces de estas plataformas se resuelven de fábrica:
 - 🖼️ Imgur, Lightshot, Medal, Streamable, Sendvid
 - 📁 Google Drive, Dropbox, MediaFire
 - 🔞 PornHub (sólo con `platforms.allowMatureContent` activado)
-- 🔗 Enlaces directos a cualquier video, música, imagen o lista de reproducción, archivos locales y [enlaces `water://`](#24-el-protocolo-water)
+- 🔗 Enlaces directos a cualquier video, música, imagen o lista de reproducción, archivos locales y
+  [enlaces `water://`](#24-el-protocolo-water)
 
-YouTube, SoundCloud, Facebook e Instagram se reproducen con _yt-dlp_, que requiere Binaries. BiliBili se reproduce hasta 480p, o hasta 1080p (8K con VIP) con tu cookie de sesión en `platforms.biliBiliCookie`.
+YouTube, SoundCloud, Facebook e Instagram se reproducen con _yt-dlp_, que requiere Binaries. BiliBili se reproduce hasta
+480p, o hasta 1080p (8K con VIP) con tu cookie de sesión en `platforms.biliBiliCookie`.
 
 ```java
 Platform.Resolution resolved = PlatformAPI.fetch(uri);       // THE RESOLUTION WITHOUT AN MRL, FOR TOOLS; null WHEN NO PLATFORM HANDLES THE LINK
@@ -76,11 +81,13 @@ PlatformAPI.register(new Platform() {
 });
 ```
 
-Cualquier otra falla de tu plataforma también es una `PlatformException`, y un álbum o una lista de reproducción salta un elemento malo en lugar de fallar completo.
+Cualquier otra falla de tu plataforma también es una `PlatformException`, y un álbum o una lista de reproducción salta
+un elemento malo en lugar de fallar completo.
 
 ## 2.3 BÚSQUEDA
 
-YouTube (con Binaries), Twitch, Kick e Imgur buscan por palabra clave, y tu plataforma se une a ellas sobrescribiendo `search(query, limit)`.
+YouTube (con Binaries), Twitch, Kick e Imgur buscan por palabra clave, y tu plataforma se une a ellas sobrescribiendo
+`search(query, limit)`.
 
 ```java
 List<PlatformResult> results = PlatformAPI.search("lofi");   // RETURNS AT ONCE; THE LIST FILLS AS PLATFORMS ANSWER
@@ -91,7 +98,8 @@ for (final PlatformResult hit: results) {
 List<PlatformResult> fresh = PlatformAPI.search("lofi", true); // ASK THE PLATFORMS AGAIN INSTEAD OF THE CACHE
 ```
 
-Una búsqueda nueva reemplaza a la que está en curso, y una búsqueda que parece la anterior todavía a medio escribir espera un momento a la siguiente tecla. Twitch y Kick sólo listan canales que están en vivo en ese momento.
+Una búsqueda nueva reemplaza a la que está en curso, y una búsqueda que parece la anterior todavía a medio escribir
+espera un momento a la siguiente tecla. Twitch y Kick sólo listan canales que están en vivo en ese momento.
 
 ## 2.4 EL PROTOCOLO WATER
 
@@ -105,9 +113,12 @@ Los enlaces remotos y globales llevan el ID de archivo que dio el servidor, no l
 
 ## 2.5 CONFIANZA HTTPS Y CREDENCIALES
 
-HTTPS funciona de fábrica con cualquier certificado en el que Java ya confía. La reproducción revisa cada certificado contra el truststore de la JVM que WATERMeDIA lee al arrancar, y esa revisión nunca se apaga.
+HTTPS funciona de fábrica con cualquier certificado en el que Java ya confía. La reproducción revisa cada certificado
+contra el truststore de la JVM que WATERMeDIA lee al arrancar, y esa revisión nunca se apaga.
 
-Para usar un certificado autofirmado o tu propia autoridad certificadora, impórtalo en un truststore y apunta Java hacia él antes de que arranque WATERMeDIA (dentro de Minecraft, agrega las mismas opciones `-D` a los argumentos de JVM del launcher):
+Para usar un certificado autofirmado o tu propia autoridad certificadora, impórtalo en un truststore y apunta Java hacia
+él antes de que arranque WATERMeDIA (dentro de Minecraft, agrega las mismas opciones `-D` a los argumentos de JVM del
+launcher):
 
 ```shell
 keytool -importcert -alias my-server -file my-server.crt -keystore my-truststore.jks -storepass changeit -noprompt
@@ -116,4 +127,6 @@ java -Djavax.net.ssl.trustStore=my-truststore.jks -Djavax.net.ssl.trustStorePass
 
 - Un truststore vacío o dañado impide que _FFmpeg_ arranque, así que el video se queda apagado hasta que lo arregles.
 - Una compilación personalizada de _FFmpeg_ necesita el mismo soporte TLS que la incluida.
-- Los encabezados y cookies de inicio de sesión (`Authorization`, `Cookie`, `X-WaterMedia-Token`) sólo llegan al servidor de la primera solicitud, nunca a una redirección hacia otro, y las redirecciones sólo pueden apuntar a enlaces http o https.
+- Los encabezados y cookies de inicio de sesión (`Authorization`, `Cookie`, `X-WaterMedia-Token`) sólo llegan al
+  servidor de la primera solicitud, nunca a una redirección hacia otro, y las redirecciones sólo pueden apuntar a
+  enlaces http o https.

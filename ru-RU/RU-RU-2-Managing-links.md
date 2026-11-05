@@ -1,9 +1,11 @@
 # 2. РАБОТА СО ССЫЛКАМИ
 
 > [!NOTE]
-> Настраивается: `platforms.allowMatureContent`, `searchLimit`, `searchCleanupInterval`, `biliBiliCookie` и `player.mrlCleanupInterval`. Смотрите их комментарии в `config/watermedia.toml`.
+> Настраивается: `platforms.allowMatureContent`, `searchLimit`, `searchCleanupInterval`, `biliBiliCookie` и
+> `player.mrlCleanupInterval`. Смотрите их комментарии в `config/watermedia.toml`.
 
-MRL (Multimedia Resource Location) превращает любую ссылку в медиа, которое она содержит: один или несколько источников, у каждого свои варианты качества, аудиодорожки и метаданные. Он разрешается в фоне и остаётся в кэше.
+MRL (Multimedia Resource Location) превращает любую ссылку в медиа, которое она содержит: один или несколько источников,
+у каждого свои варианты качества, аудиодорожки и метаданные. Он разрешается в фоне и остаётся в кэше.
 
 ## 2.1 РАЗРЕШЕНИЕ ССЫЛОК
 
@@ -39,7 +41,8 @@ List<Track> dubs = video.audioTracks();                      // SEPARATE AUDIO T
 MediaPlayer player = PlayerAPI.player(mrl, 1, gfx, sfx);     // PLAY THE SOURCE AT INDEX 1 (SEE PLAYING MEDIA)
 ```
 
-Прямая ссылка завершается ошибкой, если сервер отвечает статусом ошибки, веб-страницей или скриптом; плейлисты HLS открываются как одно видео, а плейлисты IPTV как один источник на канал.
+Прямая ссылка завершается ошибкой, если сервер отвечает статусом ошибки, веб-страницей или скриптом; плейлисты HLS
+открываются как одно видео, а плейлисты IPTV как один источник на канал.
 
 ## 2.2 ПЛАТФОРМЫ
 
@@ -51,9 +54,11 @@ MediaPlayer player = PlayerAPI.player(mrl, 1, gfx, sfx);     // PLAY THE SOURCE 
 - 🖼️ Imgur, Lightshot, Medal, Streamable, Sendvid
 - 📁 Google Drive, Dropbox, MediaFire
 - 🔞 PornHub (только при включённом `platforms.allowMatureContent`)
-- 🔗 Прямые ссылки на любое видео, музыку, изображение или плейлист, локальные файлы и [ссылки `water://`](#24-протокол-water)
+- 🔗 Прямые ссылки на любое видео, музыку, изображение или плейлист, локальные файлы и
+  [ссылки `water://`](#24-протокол-water)
 
-YouTube, SoundCloud, Facebook и Instagram воспроизводятся через _yt-dlp_, которому нужен Binaries. BiliBili воспроизводится до 480p или до 1080p (8K с VIP) с cookie вашей сессии в `platforms.biliBiliCookie`.
+YouTube, SoundCloud, Facebook и Instagram воспроизводятся через _yt-dlp_, которому нужен Binaries. BiliBili
+воспроизводится до 480p или до 1080p (8K с VIP) с cookie вашей сессии в `platforms.biliBiliCookie`.
 
 ```java
 Platform.Resolution resolved = PlatformAPI.fetch(uri);       // THE RESOLUTION WITHOUT AN MRL, FOR TOOLS; null WHEN NO PLATFORM HANDLES THE LINK
@@ -76,11 +81,13 @@ PlatformAPI.register(new Platform() {
 });
 ```
 
-Любая другая ошибка вашей платформы тоже оформляется как `PlatformException`, а альбом или плейлист пропускает плохой элемент, а не падает целиком.
+Любая другая ошибка вашей платформы тоже оформляется как `PlatformException`, а альбом или плейлист пропускает плохой
+элемент, а не падает целиком.
 
 ## 2.3 ПОИСК
 
-YouTube (с Binaries), Twitch, Kick и Imgur поддерживают поиск по ключевым словам, а ваша платформа присоединяется к ним, если переопределит `search(query, limit)`.
+YouTube (с Binaries), Twitch, Kick и Imgur поддерживают поиск по ключевым словам, а ваша платформа присоединяется к ним,
+если переопределит `search(query, limit)`.
 
 ```java
 List<PlatformResult> results = PlatformAPI.search("lofi");   // RETURNS AT ONCE; THE LIST FILLS AS PLATFORMS ANSWER
@@ -91,7 +98,8 @@ for (final PlatformResult hit: results) {
 List<PlatformResult> fresh = PlatformAPI.search("lofi", true); // ASK THE PLATFORMS AGAIN INSTEAD OF THE CACHE
 ```
 
-Новый запрос заменяет выполняющийся, а запрос, похожий на продолжение набора предыдущего, немного ждёт следующего нажатия клавиши. Twitch и Kick показывают только каналы, которые в эфире прямо сейчас.
+Новый запрос заменяет выполняющийся, а запрос, похожий на продолжение набора предыдущего, немного ждёт следующего
+нажатия клавиши. Twitch и Kick показывают только каналы, которые в эфире прямо сейчас.
 
 ## 2.4 ПРОТОКОЛ WATER
 
@@ -105,15 +113,20 @@ PlayerAPI.mrl("water://global/abcd6789");                    // A FILE ON OUR GL
 
 ## 2.5 ДОВЕРИЕ HTTPS И УЧЁТНЫЕ ДАННЫЕ
 
-HTTPS работает из коробки с любым сертификатом, которому Java уже доверяет. Воспроизведение проверяет каждый сертификат по truststore JVM, который WATERMeDIA читает при своём запуске, и эта проверка никогда не отключается.
+HTTPS работает из коробки с любым сертификатом, которому Java уже доверяет. Воспроизведение проверяет каждый сертификат
+по truststore JVM, который WATERMeDIA читает при своём запуске, и эта проверка никогда не отключается.
 
-Чтобы использовать самоподписанный сертификат или собственный центр сертификации, импортируйте его в truststore и укажите этот truststore Java до запуска WATERMeDIA (внутри Minecraft добавьте те же опции `-D` в аргументы JVM лаунчера):
+Чтобы использовать самоподписанный сертификат или собственный центр сертификации, импортируйте его в truststore и
+укажите этот truststore Java до запуска WATERMeDIA (внутри Minecraft добавьте те же опции `-D` в аргументы JVM
+лаунчера):
 
 ```shell
 keytool -importcert -alias my-server -file my-server.crt -keystore my-truststore.jks -storepass changeit -noprompt
 java -Djavax.net.ssl.trustStore=my-truststore.jks -Djavax.net.ssl.trustStorePassword=changeit -jar my-app.jar
 ```
 
-- Пустой или повреждённый truststore не даёт _FFmpeg_ запуститься, поэтому видео остаётся выключенным, пока его не исправят.
+- Пустой или повреждённый truststore не даёт _FFmpeg_ запуститься, поэтому видео остаётся выключенным, пока его не
+  исправят.
 - Собственной сборке _FFmpeg_ нужна такая же поддержка TLS, как у встроенной.
-- Заголовки входа и cookie (`Authorization`, `Cookie`, `X-WaterMedia-Token`) доходят только до сервера первого запроса и никогда до редиректа на другой сервер, а редиректы могут вести только на ссылки http или https.
+- Заголовки входа и cookie (`Authorization`, `Cookie`, `X-WaterMedia-Token`) доходят только до сервера первого запроса и
+  никогда до редиректа на другой сервер, а редиректы могут вести только на ссылки http или https.

@@ -1,12 +1,15 @@
 # 5. CODECS
 
 > [!WARNING]
-> Experimental: `decode`, `reader`, `sniff` and `encoder` can change in any update, so don't use them in your mods yet (see [public and internal packages](EN-US-1-Startup#12-public-and-internal-packages)).
+> Experimental: `decode`, `reader`, `sniff` and `encoder` can change in any update, so don't use them in your mods yet
+> (see [public and internal packages](EN-US-1-Startup#12-public-and-internal-packages)).
 
 > [!NOTE]
-> Configurable: `codecs.maxImageSourceSize`, `codecs.png.failOnCorruptedData`, `codecs.png.useBKGDChunk`, `codecs.svg.maxSize` and `codecs.vp8.brokenTokens`. See their comments in `config/watermedia.toml`.
+> Configurable: `codecs.maxImageSourceSize`, `codecs.png.failOnCorruptedData`, `codecs.png.useBKGDChunk`,
+> `codecs.svg.maxSize` and `codecs.vp8.brokenTokens`. See their comments in `config/watermedia.toml`.
 
-`CodecsAPI` hands out a decoder (`ImageReader`) and an encoder (`Encoder`). Images, static or animated, use our own pure-Java codecs and need neither a startup nor _FFmpeg_; video goes through _FFmpeg_.
+`CodecsAPI` hands out a decoder (`ImageReader`) and an encoder (`Encoder`). Images, static or animated, use our own
+pure-Java codecs and need neither a startup nor _FFmpeg_; video goes through _FFmpeg_.
 
 ## 5.1 DECODERS
 
@@ -58,7 +61,9 @@ try {
 }
 ```
 
-Some formats `sniff` recognizes as images (BMP, TIFF, AVIF...) have no decoder yet. For your own engines, `new BcReader(buffer)` reads the compressed BC1, BC3 and BC7 blocks of a DDS texture; the built-in engines don't draw them yet.
+Some formats `sniff` recognizes as images (BMP, TIFF, AVIF...) have no decoder yet. For your own engines,
+`new BcReader(buffer)` reads the compressed BC1, BC3 and BC7 blocks of a DDS texture; the built-in engines don't draw
+them yet.
 
 ### Video
 
@@ -71,11 +76,13 @@ Set<VideoCodec> videoCodecs = Container.MP4.video();         // WHAT EACH CONTAI
 Set<AudioCodec> audioCodecs = Container.MP4.audio();         // DOESN'T FIT IS REFUSED BEFORE THE FILE IS TOUCHED
 ```
 
-Every encoder takes one frame per call, in the `Encoder.Video` format, with timestamps in microseconds that keep increasing; each frame lasts until the next one. Feed each encoder from a single thread.
+Every encoder takes one frame per call, in the `Encoder.Video` format, with timestamps in microseconds that keep
+increasing; each frame lasts until the next one. Feed each encoder from a single thread.
 
 ### Static and animated images
 
-PNG (written as APNG when it gets more than one frame) and GIF, without _FFmpeg_. They take RGBA, BGRA, RGB or GRAY frames.
+PNG (written as APNG when it gets more than one frame) and GIF, without _FFmpeg_. They take RGBA, BGRA, RGB or GRAY
+frames.
 
 ```java
 // STATIC: ONE FRAME AND NO AUDIO TRACK
