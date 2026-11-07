@@ -1,9 +1,8 @@
 # 0. ПОДКЛЮЧЕНИЕ
-
-В среде Minecraft отсюда ничего не требуется, кроме соблюдения диапазона версий jar: добавьте WATERMeDIA как зависимость
-времени компиляции, объявите её обязательной зависимостью вашего мода в пределах диапазонов из раздела
-[программные ограничения](RU-RU-1-Startup#11-программные-ограничения), и загрузчик предоставит её во время выполнения. Клиентам также
-нужен установленный _WATERMeDIA: Binaries_ (см. [Binaries и FFmpeg](#01-binaries-и-ffmpeg)).
+В Minecraft просто добавьте WATERMeDIA и _WATERMeDIA: Binaries_ как зависимости (см.
+[Binaries и FFmpeg](#01-binaries-и-ffmpeg)) и объявите WATERMeDIA обязательной зависимостью в своём моде, в пределах
+диапазонов из раздела [программные ограничения](RU-RU-1-Startup#11-программные-ограничения); загрузчик предоставит их во время
+выполнения.
 
 ```gradle
 repositories {
@@ -11,7 +10,10 @@ repositories {
 }
 
 dependencies {
-    compileOnly "com.github.SrRapero720:watermedia:$watermedia_version" // A RELEASE TAG, SUCH AS 3.0.0
+    // HEY NEWBIE CODER: implementation IN MODDING ENVIRONMENTS DOESN'T SHIP DEPENDENCIES IN YOUR BUILT JAR
+    // AND IS NEEDED SO THE NEOFORGE OR FABRIC RUNTIME CAN LOAD THEM
+    implementation "com.github.SrRapero720:watermedia:$watermedia_version" // A RELEASE TAG, SUCH AS 3.0.1
+    implementation "com.github.SrRapero720:watermedia-binaries:$binaries_version" // FFMPEG, YT-DLP AND BOTGUARD, OPTIONAL
 }
 ```
 
@@ -24,7 +26,7 @@ repositories {
 }
 
 dependencies {
-    implementation "com.github.SrRapero720:watermedia:$watermedia_version"
+    implementation "com.github.SrRapero720:watermedia:$watermedia_version" // A RELEASE TAG, SUCH AS 3.0.1
     implementation "com.github.SrRapero720:watermedia-binaries:$binaries_version" // FFMPEG, YT-DLP AND BOTGUARD, OPTIONAL
     implementation "com.github.SrRapero720:waterconfig:1.0.0.1" // MIN WATERCONFIG VERSION
     implementation "com.google.code.gson:gson:2.10" // MIN GSON VERSION
@@ -44,13 +46,11 @@ dependencies {
 
 - На Forge, NeoForge и Fabric WATERMeDIA включает _WATERCoNFIG_ как вложенный JAR, а остальные библиотеки уже
   поставляются с игрой.
-- Автономный лаунчер извлекает этот JAR во временный файл, добавляет его в classpath перезапущенной JVM и по мере
-  необходимости скачивает остальные библиотеки времени выполнения из своего списка; кэшированная или скачанная
-  библиотека попадает в classpath, только если совпадает с SHA-256, зафиксированным при сборке.
-- Приложение, которое встраивает библиотеку, использует собственный classpath. Зависимости Gradle для разработки не
-  доказывают, что установка Minecraft поставляет остальные библиотеки.
-- JAR Binaries встраивает и перемещает (relocate) свою зависимость _XZ_, а JAR WATERMeDIA содержит свои биндинги
-  _JavaCPP_ и _FFmpeg_.
+- Автономный лаунчер скачивает недостающие библиотеки, когда они нужны, и использует только те, что совпадают с SHA-256,
+  зафиксированным при сборке.
+- Приложение, которое встраивает библиотеку, использует собственный classpath: то, что проект компилируется при
+  разработке, ещё не значит, что установка Minecraft поставляет эти библиотеки.
+- Binaries содержит _XZ_ внутри, а WATERMeDIA несёт биндинги _JavaCPP_ и _FFmpeg_.
 
 Нативные библиотеки _FFmpeg_ покрывают эти платформы; изображения декодируются везде, где работает Java.
 
@@ -64,7 +64,6 @@ dependencies {
 > аудио не воспроизводятся, а установленный Binaries проваливает запуск, если не включён `codecs.ffmpeg.disable`.
 
 ## 0.1 BINARIES И FFMPEG
-
 > [!IMPORTANT]
 > Аппаратному декодированию видео нужны GPU и драйвер, которые умеют декодировать этот кодек: NVIDIA (CUDA), Intel
 > (QSV), AMD (AMF), Direct3D 11 или 12 на Windows, VideoToolbox на macOS, VAAPI, VDPAU или DRM на Linux, либо
@@ -75,31 +74,27 @@ dependencies {
 > Настраивается: `codecs.ffmpeg.disable`, `customPath`, `hardwareAccel`, `analyzeDuration`, `probeSize`,
 > `trackPacketReads`, `cache` и `cacheMaxResponse`. Смотрите их комментарии в `config/watermedia.toml`.
 
-_WATERMeDIA: Binaries_ требует WATERMeDIA и загружается вместе с ней, подготавливая нативные библиотеки сразу после
-конфигурации и до модулей сети, кодеков и плеера.
+_WATERMeDIA: Binaries_ загружается вместе с WATERMeDIA и подготавливает нативные библиотеки до сети, кодеков и плеера.
 
 - Клиентам Minecraft он обязателен; выделенные серверы могут обойтись без него, поскольку там он ничего не
   подготавливает.
 - Приложения, встраивающие Java API, тоже могут обойтись без него и сохранить декодирование изображений и резолверы
   платформ без нативного кода; они теряют декодирование видео и платформы, работающие через _yt-dlp_.
 - Отключение _FFmpeg_ (`codecs.ffmpeg.disable`) пропускает извлечение.
-- Пути к нативным библиотекам остаются опубликованными всё время жизни процесса, а отдельного API для инициализации или
-  завершения Binaries нет.
+- У Binaries нет API для запуска или остановки: нативные файлы остаются на месте всё время работы процесса.
 - _yt-dlp_ и _BotGuard_ скачиваются при первом использовании и проверяются перед запуском. Системные свойства
   `watermedia.ytdlp.binary` и `watermedia.botguard.binary` позволяют указать вместо них ваши собственные исполняемые
   файлы.
 
-Собственные сборки _FFmpeg_ указываются в `codecs.ffmpeg.customPath`: это папка с нативными библиотеками, а не программа
-`ffmpeg.exe`. Они могут использовать GPL, LGPL или любую другую заявленную лицензию и версию: загрузчик проверяет
-необходимые нативные возможности, а не белый список версий или лицензий, и проверяет целостность только у встроенных
-нативных библиотек. При этом им всё равно нужны JNI-биндинги, совместимые с Java API, который использует WATERMeDIA, а
-также поддержка TLS, как у встроенной сборки (см. [Доверие HTTPS и учётные данные](RU-RU-2-Managing-links#25-доверие-https-и-учётные-данные)).
+Для своей сборки _FFmpeg_ укажите в `codecs.ffmpeg.customPath` папку с её нативными библиотеками (а не `ffmpeg.exe`).
+Подойдёт любая лицензия и версия, если у сборки есть совместимые JNI-биндинги и такая же поддержка TLS, как у встроенной
+(см. [Доверие HTTPS и учётные данные](RU-RU-2-Managing-links#25-доверие-https-и-учётные-данные)). WATERMeDIA проверяет целостность только у
+встроенных нативных библиотек.
 
 ## 0.2 КОНФИГУРАЦИЯ
-
 > [!NOTE]
-> Каждое поле настраивается и описывает себя само: его комментарий в `config/watermedia.toml` и есть документация о том,
-> как оно работает, а значения выбираете вы. Каждый раздел этого руководства перечисляет поля, которые на него влияют.
+> Каждое поле объясняется в своём комментарии, а значения выбираете вы. Каждый раздел этого руководства перечисляет
+> поля, которые на него влияют.
 
 WATERMeDIA записывает свои настройки в `config/watermedia.toml` в рабочей директории, с комментарием над каждым полем.
 Значения по умолчанию работают сразу, поля, читаемые при запуске, применяются при следующем запуске, а если какой-то

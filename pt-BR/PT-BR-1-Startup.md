@@ -1,7 +1,5 @@
 # 1. INICIALIZAÇÃO
-
-Nos modloaders populares e suportados nativamente, como Forge, NeoForge e Fabric, o loader inicia o WATERMeDIA para
-você: não precisa seguir esta seção.
+No Forge, NeoForge e Fabric, o loader inicia o WATERMeDIA para você: pule esta seção.
 
 **EXEMPLO:**
 ```java
@@ -21,53 +19,42 @@ Ele carrega, nesta ordem:
 - `CodecsAPI`
 - `PlayerAPI`
 
-Então `steps()` é 5 com o Binaries e 4 sem ele, e `loading()`, `step()` e `steps()` podem ser consultados com segurança
-de qualquer thread para uma tela de carregamento.
+`steps()` é 5 com o Binaries e 4 sem ele. Você pode ler `loading()`, `step()` e `steps()` de qualquer thread para uma
+tela de carregamento.
 
-- `start` carrega cada módulo uma vez durante toda a vida do processo. Nada é descarregado nunca: não existe stop, um
-  segundo `start` lança exceção, e uma inicialização que falhou não pode ser repetida no mesmo processo.
-- Um diretório temporário null vira `<java.io.tmpdir>/watermedia` e um diretório de trabalho null vira o diretório
-  atual. O último argumento escolhe o ambiente de cliente; os módulos exclusivos do cliente (Binaries, codecs, player)
-  pulam a inicialização num servidor dedicado.
-- As partes opcionais (o servidor de arquivos, o _FFmpeg_) registram a falha no log e ficam desligadas enquanto o
-  carregamento termina, então confira a capacidade de que você precisa, como `CodecsAPI.ffmpegLoaded()`.
-- Qualquer outra falha (a configuração, um módulo Binaries instalado) faz `start` lançar `IllegalStateException` com
-  essa falha como causa, e `loaded()` continua false.
-- `start` se recusa a rodar a partir de uma thread de trabalho do WATERMeDIA, então nunca o chame de um dos callbacks
-  dele.
+- `start` roda uma vez por processo: não existe stop, um segundo `start` lança exceção e uma inicialização que falhou
+  não pode ser repetida.
+- Com null, o diretório temporário é `<java.io.tmpdir>/watermedia` e o de trabalho é o atual. O último argumento diz se
+  é um cliente; em servidores dedicados, o Binaries, os codecs e o player não iniciam.
+- Se uma parte opcional falhar (o servidor de arquivos, o _FFmpeg_), ela fica desligada e o carregamento continua:
+  confira o que você precisa, como `CodecsAPI.ffmpegLoaded()`.
+- Qualquer outra falha (a configuração, um Binaries instalado) faz `start` lançar `IllegalStateException` com essa falha
+  como causa, e `loaded()` continua false.
+- Nunca chame `start` de uma thread ou de um callback do WATERMeDIA: ele se recusa.
 
-Cada API sabe sozinha se o seu módulo carregou:
+Cada API sabe se o seu módulo carregou:
 
-- `PlayerAPI.mrl` e os players de `PlayerAPI.player` lançam `IllegalStateException` até o módulo do player iniciar, e
-  sempre lançam em servidores dedicados.
-- `NetworkAPI.upload` lança exceção até o módulo de rede iniciar. Ele também rejeita na hora qualquer coisa que não seja
-  um arquivo existente; já um servidor remoto inacessível ou mal configurado faz falhar o status retornado.
-- A `PlatformAPI` não precisa de inicialização: o registro dela é estático e `register`, `fetch` e `search` funcionam a
-  qualquer momento. Os handlers que precisam do Binaries (YouTube, _yt-dlp_) falham com a sua própria
-  `PlatformException` até ele carregar, e sempre em servidores dedicados; sem o JAR do Binaries eles não existem, então
-  `fetch` retorna null para os links deles.
+- `PlayerAPI.mrl` lança `IllegalStateException` até o player iniciar, e sempre em servidores dedicados.
+- `NetworkAPI.upload` lança exceção até a rede iniciar ou quando não recebe um arquivo existente; um servidor fora do ar
+  ou mal configurado aparece no status que ele retorna.
+- A `PlatformAPI` não precisa de inicialização: `register`, `fetch` e `search` sempre funcionam. As plataformas que usam
+  o Binaries (YouTube, _yt-dlp_) falham com `PlatformException` até ele carregar, e sempre em servidores dedicados; sem
+  o JAR do Binaries, `fetch` retorna null para os links delas.
 - A decodificação de imagens em Java puro pela `CodecsAPI`, o `ServerMediaPlayer`, o `MathUtil` e o `MathEases` não
-  precisam de inicialização nenhuma.
+  precisam de inicialização.
 
-Um player é dono das engines criadas pelos suppliers que você passa para `PlayerAPI.player`. Crie as engines sob demanda
-pelos suppliers, para que uma fonte indisponível não vaze recursos nativos pré-alocados. O seu app é dono dos seus
-contextos OpenGL, Vulkan e OpenAL: libere cada player no contexto certo do host antes de destruir esses contextos, e
-crie engines novas depois de recarregar um dispositivo ou contexto. As bibliotecas nativas nunca são descarregadas e não
-podem trocar de versão dentro de uma JVM em execução.
+O player é dono das engines que os seus suppliers criam. Passe suppliers, não engines já montadas: se a fonte não
+estiver disponível, nada nativo fica pendurado. Os contextos OpenGL, Vulkan e OpenAL são seus: libere todos os players
+antes de destruí-los, e crie engines novas quando recarregar um dispositivo ou um contexto. Os nativos nunca são
+descarregados nem trocam de versão enquanto a JVM roda.
 
 ## 1.1 RESTRIÇÕES DE SOFTWARE
-
 ### Launchers bloqueados
-
-Os bootstraps do Minecraft se recusam a iniciar quando o _TLauncher_ abriu o jogo. Eles o detectam pelo mod de skins que
-ele injeta, pelas classes, pelos arquivos no class path, pelas opções da JVM, pelas threads e pelos processos pai, e
-falham dizendo qual foi a evidência; restos de uma instalação antiga na pasta do jogo ou no perfil do usuário só geram
-um aviso no log. Apps que incorporam a biblioteca pulam essa verificação.
+O WATERMeDIA não inicia no Minecraft quando o _TLauncher_ abriu o jogo, e o erro diz o que o denunciou. Restos de uma
+instalação antiga só geram um aviso no log, e os apps que incorporam a biblioteca pulam essa verificação.
 
 ### Versões compatíveis
-
-Forge, NeoForge e Fabric carregam o WATERMeDIA em clientes e servidores dedicados, e rejeitam versões do Minecraft fora
-desta lista:
+Forge, NeoForge e Fabric carregam o WATERMeDIA em clientes e servidores dedicados destas versões, e rejeitam as demais:
 
 | Minecraft | Forge | NeoForge | Fabric Loader |
 | --- | --- | --- | --- |
@@ -78,53 +65,38 @@ desta lista:
 | 1.21.11 | 61.0.5 ou 61.x mais recente | 21.11.0 ou 21.11.x mais recente | 0.14 ou 0.x mais recente |
 | 26.1.2 | 64.x | 26.1.2.x | 0.14 ou 0.x mais recente |
 | 26.2 | 65.x | 26.2.0.x | 0.14 ou 0.x mais recente |
+| 26.3 | 66.x | 26.3.0.x | 0.14 ou 0.x mais recente |
 
 - No Minecraft, é aceito do Java 17 até o 25.
 - O WATERMeDIA e o Binaries se aceitam entre si da 3.0.0 até a 3.1.0 (sem incluí-la); as builds BETA antigas da 3.0.0
-  são rejeitadas.
-- O Fabric não consegue limitar uma dependência aos clientes, então o bootstrap dele exige o Binaries nos clientes e o
-  manifesto dele rejeita versões incompatíveis do Binaries.
+  ficam de fora.
+- O Fabric não consegue exigir uma dependência só nos clientes, então lá o bootstrap exige o Binaries nos clientes.
 
 ## 1.2 PACOTES PÚBLICOS E INTERNOS
-
 A API pública são os pacotes `org.watermedia`, `api.codecs`, `api.network`, `api.platform`, `api.player` e `api.util`,
-sem os seus subpacotes. Todo o resto é interno: os readers, encoders e estruturas de chunk dos codecs, as filas e caches
-do player, as plataformas embutidas, o bootstrap, `org.watermedia.tools` e os bindings do _FFmpeg_ incluídos. O Binaries
-também usa `org.watermedia.tools` para os seus utilitários de digest, arquivos e JSON.
+sem os seus subpacotes. Todo o resto é interno.
 
-O JAR não declara nenhum módulo Java, então nenhum loader bloqueia os pacotes internos; mesmo assim, trate essa
-fronteira como o contrato e use os pontos de entrada públicos, como `PlayerAPI.player` e `PlatformAPI.fetch`, em vez das
-classes internas por trás deles. Quem contribui pode rodar `gradle javadocInventory` na raiz do projeto para listar a
-documentação que falta nos métodos públicos, com nomes de arquivo e números de linha; ele só gera o relatório e só
-verifica os pacotes públicos listados em `public_packages` do `gradle.properties`.
+Nada impede você de usar os internos, mas, por favor, use os pontos de entrada públicos, como `PlayerAPI.player` e
+`PlatformAPI.fetch`, e não mexa no que está por trás deles. Se você contribui, `gradle javadocInventory` lista os
+métodos públicos sem documentação.
 
 > [!WARNING]
-> A `CodecsAPI` é experimental: `decode`, `reader`, `sniff` e `encoder`, além do `ImageReader`, do `Encoder` e dos
-> filtros que eles entregam, podem mudar ou quebrar em qualquer atualização sem seguir o esquema de versões, então não
-> use ainda nos seus mods. Os players de mídia já usam os codecs para você, e as verificações de status
-> (`ffmpegLoaded()`, `ffmpegError()`, `vulkanDecode()`) são seguras de chamar.
+> A `CodecsAPI` é experimental: `decode`, `reader`, `sniff`, `encoder` e os readers, encoders e filtros em volta deles
+> podem mudar em qualquer atualização, sem seguir o esquema de versões. Não use ainda nos seus mods; os players já usam
+> isso para você. As verificações de status (`ffmpegLoaded()`, `ffmpegError()`, `vulkanDecode()`) são seguras de usar.
 
 ## 1.3 DIAGNÓSTICO E EXEMPLOS
-
 Os loggers do projeto são `watermedia` e `watermedia_binaries`; coloque esses nomes em DEBUG para diagnóstico.
 
-- As mensagens de log do projeto mostram os links de mídia por completo, para que caminhos e IDs continuem úteis na
-  depuração. Elas mascaram senhas em links (`user:password@`), tokens JWT soltos, valores de `Authorization` e `Cookie`,
-  argumentos de sessão do Minecraft e pares `key=value` com cara de segredo (os uploads de log do app passam pelo mesmo
-  filtro). Stack traces de exceções que carregam um segredo mantêm o tipo, a pilha, as causas e as falhas suprimidas
-  como texto sanitizado.
-- Nada é agregado por janela de tempo: uma anomalia que pode se repetir (um buffer de frames curto, um layout recusado,
-  um callback que falha, um upload rejeitado) é registrada na primeira ocorrência em cada engine, player, servidor ou
-  cache e depois fica em silêncio, e as iterações lentas de reprodução são contadas e relatadas uma vez quando a
-  execução termina.
-- O _FFmpeg_ ainda escreve as suas próprias linhas de log nativas na saída de erro do processo, fora dos loggers do
-  projeto e do mascaramento deles; o roteamento delas pelo logger do projeto está pronto, mas desativado até macOS e
-  Linux serem validados.
-- `-Dwatermedia.glchecks=true` ativa as verificações de erro do OpenGL no caminho de upload da engine.
+- Os logs mostram os links por completo para ajudar na depuração, mas escondem segredos: senhas em links, tokens JWT,
+  `Authorization`, `Cookie`, a sessão do Minecraft e qualquer `key=value` com cara de segredo. Os uploads de log do app
+  passam pelo mesmo filtro.
+- Um problema que se repete (um buffer curto, um layout recusado, um callback que falha, um upload rejeitado) só é
+  registrado na primeira vez em cada engine, player, servidor ou cache. As iterações lentas são contadas e relatadas uma
+  vez no final.
+- O _FFmpeg_ ainda escreve os seus próprios logs na saída de erro, fora dos loggers do projeto e do filtro de segredos.
+- `-Dwatermedia.glchecks=true` ativa as verificações de erro do OpenGL no upload dos frames.
 
-`src/test/java/org/watermedia/ApiGuideExample.java` compila o uso das factories de todas as engines gráficas e de áudio
-e dos dois lados da reprodução sincronizada, o relógio e um seguidor. O exemplo de decodificação de imagem dele, que
-filtra cada frame por um `DownscaleFilter`, roda em `ApiGuideExampleTest`; o comportamento de GUI, de dispositivo de
-áudio e do Minecraft precisa da integração de host correspondente. As suítes de teste normais de reprodução e de áudio
-espacial cobrem separadamente o comportamento real do _FFmpeg_ e do OpenAL. As execuções de teste iniciadas com
-`-Prequire_natives=true` (os jobs nativos da CI) falham em vez de pular quando os nativos do _FFmpeg_ estão faltando.
+`src/test/java/org/watermedia/ApiGuideExample.java` tem exemplos que compilam para todas as engines e para a reprodução
+sincronizada (relógio e seguidor); o de imagem roda em `ApiGuideExampleTest`. Se você contribui,
+`-Prequire_natives=true` faz os testes falharem em vez de pular quando os nativos do _FFmpeg_ estão faltando.

@@ -1,5 +1,4 @@
 # 2. GERENCIAMENTO DE LINKS
-
 > [!NOTE]
 > Configurável: `platforms.allowMatureContent`, `searchLimit`, `searchCleanupInterval`, `biliBiliCookie` e
 > `player.mrlCleanupInterval`. Veja os comentários deles em `config/watermedia.toml`.
@@ -8,7 +7,6 @@ Um MRL (Multimedia Resource Location) transforma qualquer link na mídia que ele
 as suas qualidades, faixas de áudio e metadados. Ele é resolvido em segundo plano e fica em cache.
 
 ## 2.1 RESOLUÇÃO DE LINKS
-
 ```java
 MRL mrl = PlayerAPI.mrl("https://example.com/movie.mp4");    // A WEB LINK, A FILE UNDER THE WORKING DIRECTORY OR A water:// LINK
 MRL[] queue = PlayerAPI.preload(firstUri, secondUri);        // START RESOLVING SEVERAL AT ONCE
@@ -41,11 +39,10 @@ List<Track> dubs = video.audioTracks();                      // SEPARATE AUDIO T
 MediaPlayer player = PlayerAPI.player(mrl, 1, gfx, sfx);     // PLAY THE SOURCE AT INDEX 1 (SEE PLAYING MEDIA)
 ```
 
-Um link direto falha quando o servidor responde com um status de erro, uma página web ou um script; playlists HLS abrem
+Um link direto falha quando o servidor responde com um status de erro ou com algo que não é mídia; playlists HLS abrem
 como um único vídeo e playlists IPTV como uma fonte por canal.
 
 ## 2.2 PLATAFORMAS
-
 Os links destas plataformas são resolvidos logo de cara:
 
 - 📺 YouTube, Twitch, Kick, BiliBili, Odysee, D.tube, VidLii
@@ -85,7 +82,6 @@ Qualquer outra falha da sua plataforma também é uma `PlatformException`, e um 
 problema em vez de falhar inteiro.
 
 ## 2.3 BUSCA
-
 YouTube (com o Binaries), Twitch, Kick e Imgur buscam por palavra-chave, e a sua plataforma entra no grupo
 sobrescrevendo `search(query, limit)`.
 
@@ -98,11 +94,10 @@ for (final PlatformResult hit: results) {
 List<PlatformResult> fresh = PlatformAPI.search("lofi", true); // ASK THE PLATFORMS AGAIN INSTEAD OF THE CACHE
 ```
 
-Uma nova consulta substitui a que está em andamento, e uma consulta que parece ser a anterior ainda sendo digitada
-espera um instante pela próxima tecla. Twitch e Kick só listam canais que estão ao vivo agora.
+Uma nova consulta substitui a anterior, e enquanto o usuário continua digitando ela espera um instante pela próxima
+tecla. Twitch e Kick só listam canais ao vivo.
 
 ## 2.4 O PROTOCOLO WATER
-
 ```java
 PlayerAPI.mrl("water://local/config/song.mp3");              // ./config/song.mp3, RESOLVED AGAINST THE WORKING DIRECTORY
 PlayerAPI.mrl("water://remote/xyz12345");                    // A FILE ON YOUR FILE SERVER (SEE UPLOADING AND DOWNLOADING FILES)
@@ -112,13 +107,10 @@ PlayerAPI.mrl("water://global/abcd6789");                    // A FILE ON OUR GL
 Os links remote e global carregam o ID de arquivo que o servidor deu, não um caminho de pasta.
 
 ## 2.5 CONFIANÇA HTTPS E CREDENCIAIS
+O HTTPS funciona de cara com os certificados em que o Java já confia, e essa verificação nunca é desligada.
 
-O HTTPS funciona de cara com qualquer certificado em que o Java já confia. A reprodução confere cada certificado contra
-o truststore da JVM que o WATERMeDIA lê quando inicia, e essa verificação nunca é desligada.
-
-Para usar um certificado autoassinado ou a sua própria autoridade certificadora, importe-o num truststore e aponte o
-Java para ele antes de o WATERMeDIA iniciar (dentro do Minecraft, adicione as mesmas opções `-D` aos argumentos da JVM
-do launcher):
+Vai usar um certificado autoassinado ou a sua própria autoridade? Importe-o num truststore e aponte o Java para ele
+antes de o WATERMeDIA iniciar (no Minecraft, coloque as mesmas opções `-D` nos argumentos da JVM do launcher):
 
 ```shell
 keytool -importcert -alias my-server -file my-server.crt -keystore my-truststore.jks -storepass changeit -noprompt
@@ -127,5 +119,5 @@ java -Djavax.net.ssl.trustStore=my-truststore.jks -Djavax.net.ssl.trustStorePass
 
 - Um truststore vazio ou quebrado impede o _FFmpeg_ de iniciar, então o vídeo fica desligado até ele ser corrigido.
 - Uma build personalizada do _FFmpeg_ precisa do mesmo suporte a TLS da build incluída.
-- Os headers de login e os cookies (`Authorization`, `Cookie`, `X-WaterMedia-Token`) só chegam ao servidor da primeira
-  requisição, nunca a um redirecionamento para outro, e os redirecionamentos só podem apontar para links http ou https.
+- Os headers de login e os cookies (`Authorization`, `Cookie`, `X-WaterMedia-Token`) nunca seguem um redirecionamento
+  para outro servidor, e os redirecionamentos só vão para links http ou https.

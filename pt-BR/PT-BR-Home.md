@@ -1,9 +1,7 @@
 # 🦆 INTRODUÇÃO
 WATERMeDIA é uma biblioteca com uma API multimídia para reproduzir, decodificar, codificar e manipular vídeo,
-áudio e imagens. Usar é bem simples se você já trabalhou com bibliotecas como ExoPlayer
-(no Android) ou VLCJ, mas aqui tudo é muito mais focado, automatizado e pronto para usar,
-então você nunca lida com detalhes muito avançados e técnicos, como quantidade de buffers, planos por frame,
-ordem de bytes ou strides de dados.
+áudio e imagens. Se você já usou _ExoPlayer_ ou _VLCJ_, vai parecer familiar, mas aqui tudo já vem pronto: você nunca
+briga com buffers, planos, ordem de bytes ou strides.
 
 Ela resolve links de mídia (YouTube, Twitch, arquivos diretos e muitos outros), decodifica e entrega os
 frames para a sua engine gráfica (OpenGL, Vulkan, AWT, JavaFX) e o som para a sua engine de áudio
@@ -18,8 +16,7 @@ Todo exemplo deste guia é um trecho de integração: variáveis como `renderThr
 > [!IMPORTANT]
 > Este esquema não se aplica a APIs experimentais nem a código interno
 
-Muitos devs usam o esquema base e a maioria fica um tempão no 0.x.y, classificando reescritas
-como patches; aqui a regra é clara como água. Este esquema ajuda a identificar o que acontece quando cada número sobe
+Cada número diz o que mudou e se isso pode quebrar alguma coisa.
 
 **ESQUEMA DE INCREMENTO**
 ``X.Y.Z-<channel>.W``
@@ -28,19 +25,16 @@ como patches; aqui a regra é clara como água. Este esquema ajuda a identificar
   implementação
 - ``Z``: Hotfix, Melhorias, API nova e Anotações de depreciação, nada que quebre.
 - ``<channel>``: Canais ALPHA ou BETA; a release não usa este sufixo de versão
-  - Obs.: em alguns cenários de pior caso, este sufixo pode ser omitido de propósito, os modloaders não lidam bem com
-    ele e costumam quebrar os intervalos de versão.
+  - Obs.: às vezes ele fica de fora de propósito, porque alguns modloaders quebram os intervalos de versão com ele.
 - ``W``: Lançamento da versão ALPHA ou BETA, omitido no canal release
 
 Isso é uma GARANTIA de que NENHUMA MUDANÇA QUE QUEBRE ALGO VAI ENTRAR NOS BUMPS DE ``Z``, então é seguro você exigir
 o watermedia num intervalo de ``[3.0.1,3.1)``
 
 # 🗺 ÍNDICE
-
-Escolha o caminho que combina com o que você está construindo; cada um lista as seções de que precisa.
+Escolha o caminho que combina com o que você está construindo.
 
 ## MINECRAFT: MODDERS QUE ADICIONAM VÍDEO
-
 1. [Instalação](PT-BR-0-Setup#0-instalação): adicione a dependência e respeite o intervalo de versões.
 2. [Restrições de software](PT-BR-1-Startup#11-restrições-de-software): versões de Minecraft e de loaders suportadas.
 3. [Gerenciamento de links](PT-BR-2-Managing-links#2-gerenciamento-de-links): transforme um link em fontes de mídia.
@@ -51,7 +45,6 @@ Escolha o caminho que combina com o que você está construindo; cada um lista a
 8. [Upload e download de arquivos](PT-BR-4-Uploading-and-downloading-files#4-upload-e-download-de-arquivos): compartilhe arquivos pelo servidor de arquivos.
 
 ## APLICATIVOS DE DESKTOP
-
 1. [Instalação](PT-BR-0-Setup#0-instalação): dependências do Gradle, bibliotecas de runtime e [configuração](PT-BR-0-Setup#02-configuração).
 2. [Inicialização](PT-BR-1-Startup#1-inicialização): inicie o WATERMeDIA uma vez e mostre uma tela de carregamento.
 3. [Gerenciamento de links](PT-BR-2-Managing-links#2-gerenciamento-de-links) e [busca](PT-BR-2-Managing-links#23-busca).
@@ -61,7 +54,6 @@ Escolha o caminho que combina com o que você está construindo; cada um lista a
 6. [Diagnóstico e exemplos](PT-BR-1-Startup#13-diagnóstico-e-exemplos).
 
 ## FERRAMENTAS DE CÓDIGO
-
 Ferramentas de linha de comando, bots, conversores e serviços que funcionam sem janela.
 
 1. [Instalação](PT-BR-0-Setup#0-instalação) e [inicialização](PT-BR-1-Startup#1-inicialização): o que precisa ser iniciado e o que não precisa.
@@ -73,7 +65,6 @@ Ferramentas de linha de comando, bots, conversores e serviços que funcionam sem
 6. [Reprodução sincronizada](PT-BR-3-Playing-media#35-reprodução-sincronizada): o `ServerMediaPlayer` também roda em servidores.
 
 ## AGENTES DE IA
-
 Leia [inicialização](PT-BR-1-Startup#1-inicialização), [pacotes públicos e internos](PT-BR-1-Startup#12-pacotes-públicos-e-internos),
 [gerenciamento de links](PT-BR-2-Managing-links#2-gerenciamento-de-links),
 [criação e controle de um player](PT-BR-3-Playing-media#31-criação-e-controle-de-um-player) e [escolha de engines](PT-BR-3-Playing-media#33-escolha-de-engines)

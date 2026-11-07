@@ -1,8 +1,7 @@
 # 🦆 INTRODUCCIÓN
 WATERMeDIA es una librería con una API multimedia para reproducir, decodificar, codificar y manejar video, audio e
-imágenes. Usarla es bastante simple si ya laburaste con librerías como ExoPlayer (en Android) o VLCJ, pero acá todo está
-mucho más enfocado, automatizado y listo para usar, así que nunca te tenés que pelear con detalles muy avanzados y
-técnicos como la cantidad de buffers, los planos por cuadro, el orden de bytes o los strides de los datos.
+imágenes. Si ya usaste _ExoPlayer_ o _VLCJ_ te va a resultar conocida, pero acá todo viene listo: nunca te peleás con
+buffers, planos, orden de bytes ni strides.
 
 Resuelve links multimedia (YouTube, Twitch, archivos directos y muchos más), los decodifica y le pasa los
 cuadros a tu motor gráfico (OpenGL, Vulkan, AWT, JavaFX) y el sonido a tu motor de audio
@@ -17,8 +16,7 @@ Cada ejemplo de esta guía es un fragmento de integración: variables como `rend
 > [!IMPORTANT]
 > Este esquema no aplica a las APIs experimentales ni al código interno
 
-Un montón de devs usan el esquema base y la mayoría se queda un buen rato en 0.x.y, clasificando reescrituras
-como parches; acá la regla es más clara que el agua. Este esquema te ayuda a identificar qué implica subir cada número
+Cada número te dice qué cambió y si te puede romper algo.
 
 **ESQUEMA DE INCREMENTOS**
 ``X.Y.Z-<channel>.W``
@@ -27,19 +25,16 @@ como parches; acá la regla es más clara que el agua. Este esquema te ayuda a i
   tu implementación
 - ``Z``: Hotfixes, mejoras, API nueva y anotaciones de deprecación, nada que rompa.
 - ``<channel>``: canales ALPHA o BETA; las versiones release no usan este sufijo
-  - Nota: en algunos casos extremos, este sufijo se puede omitir a propósito, porque los modloaders no lo manejan
-    bien y suelen romper los rangos de versiones.
+  - Nota: a veces se omite a propósito, porque algunos modloaders rompen los rangos de versiones con él.
 - ``W``: número de entrega ALPHA o BETA, se omite en el canal release
 
 Esto es una GARANTÍA de que NO SE VAN A METER CAMBIOS QUE ROMPAN EN LOS INCREMENTOS DE ``Z``, así que podés requerir
 watermedia tranquilo en un rango de ``[3.0.1,3.1)``
 
 # 🗺 ÍNDICE
-
-Elegí el camino que coincida con lo que estás armando; cada uno lista las secciones que necesita.
+Elegí el camino que coincida con lo que estás armando.
 
 ## MINECRAFT: MODDERS QUE SUMAN VIDEO
-
 1. [Instalación](ES-AR-0-Setup#0-instalación): sumá la dependencia y respetá el rango de versiones.
 2. [Restricciones de software](ES-AR-1-Startup#11-restricciones-de-software): versiones de Minecraft y de loaders soportadas.
 3. [Manejo de links](ES-AR-2-Managing-links#2-manejo-de-links): convertí un link en fuentes multimedia.
@@ -50,7 +45,6 @@ Elegí el camino que coincida con lo que estás armando; cada uno lista las secc
 8. [Subir y descargar archivos](ES-AR-4-Uploading-and-downloading-files#4-subir-y-descargar-archivos): compartí archivos a través del servidor de archivos.
 
 ## APLICACIONES DE ESCRITORIO
-
 1. [Instalación](ES-AR-0-Setup#0-instalación): dependencias de Gradle, librerías de ejecución y [configuración](ES-AR-0-Setup#02-configuración).
 2. [Arranque](ES-AR-1-Startup#1-arranque): arrancá WATERMeDIA una sola vez y mostrá una pantalla de carga.
 3. [Manejo de links](ES-AR-2-Managing-links#2-manejo-de-links) y [búsquedas](ES-AR-2-Managing-links#23-búsquedas).
@@ -60,7 +54,6 @@ Elegí el camino que coincida con lo que estás armando; cada uno lista las secc
 6. [Diagnóstico y ejemplos](ES-AR-1-Startup#13-diagnóstico-y-ejemplos).
 
 ## HERRAMIENTAS DE CÓDIGO
-
 Herramientas de línea de comandos, bots, conversores y servicios que funcionan sin ventana.
 
 1. [Instalación](ES-AR-0-Setup#0-instalación) y [arranque](ES-AR-1-Startup#1-arranque): qué necesita arrancarse y qué no.
@@ -72,7 +65,6 @@ Herramientas de línea de comandos, bots, conversores y servicios que funcionan 
 6. [Reproducción sincronizada](ES-AR-3-Playing-media#35-reproducción-sincronizada): `ServerMediaPlayer` también corre en servidores.
 
 ## AGENTES DE IA
-
 Leé [arranque](ES-AR-1-Startup#1-arranque), [paquetes públicos e internos](ES-AR-1-Startup#12-paquetes-públicos-e-internos),
 [manejo de links](ES-AR-2-Managing-links#2-manejo-de-links), [crear y controlar un reproductor](ES-AR-3-Playing-media#31-crear-y-controlar-un-reproductor) y
 [elegir motores](ES-AR-3-Playing-media#33-elegir-motores) antes de escribir código de integración. Estas reglas son requisitos estrictos:

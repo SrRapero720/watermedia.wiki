@@ -1,5 +1,4 @@
 # 5. CÓDECS
-
 > [!WARNING]
 > Experimental: `decode`, `reader`, `sniff` y `encoder` pueden cambiar en cualquier actualización, así que no los uses
 > en tus mods todavía (mira [paquetes públicos e internos](ES-MX-1-Startup#12-paquetes-públicos-e-internos)).
@@ -8,13 +7,11 @@
 > Configurable: `codecs.maxImageSourceSize`, `codecs.png.failOnCorruptedData`, `codecs.png.useBKGDChunk`,
 > `codecs.svg.maxSize` y `codecs.vp8.brokenTokens`. Mira sus comentarios en `config/watermedia.toml`.
 
-`CodecsAPI` entrega un decodificador (`ImageReader`) y un codificador (`Encoder`). Las imágenes, fijas o animadas, usan
-nuestros propios códecs en Java puro y no necesitan arranque ni _FFmpeg_; el video pasa por _FFmpeg_.
+`CodecsAPI` entrega un decodificador (`ImageReader`) y un codificador (`Encoder`). Las imágenes usan nuestros códecs
+en Java puro, sin arranque ni _FFmpeg_; el video pasa por _FFmpeg_.
 
 ## 5.1 DECODIFICADORES
-
 ### Imágenes fijas
-
 PNG, JPEG, WebP, SVG y Netpbm.
 
 ```java
@@ -28,7 +25,6 @@ ImageData rgba = CodecsAPI.decode(bytes, PixelFormat.RGBA);  // ASK FOR BGRA, RG
 ```
 
 ### Imágenes animadas
-
 GIF, APNG y WebP animado. Un lector recorre los cuadros uno por uno en lugar de tenerlos todos en memoria.
 
 ```java
@@ -47,7 +43,6 @@ try (ImageReader reader = CodecsAPI.reader(buffer)) {        // DON'T CHANGE buf
 ```
 
 ### Cualquier imagen
-
 ```java
 MediaType type = CodecsAPI.sniff(buffer);                    // IMAGE, VIDEO, AUDIO... FROM THE FIRST BYTES
 ImageMetadata info = reader.metadata();                      // ON AN OPEN READER: title(), authors()... AND value(CodecsAPI.METAKEY_EXIF)
@@ -66,12 +61,10 @@ propios motores, `new BcReader(buffer)` lee los bloques comprimidos BC1, BC3 y B
 integrados todavía no los dibujan.
 
 ### Video
-
 El video y el audio se decodifican dentro de los reproductores: crea uno con `PlayerAPI.player` (mira
 [reproducción multimedia](ES-MX-3-Playing-media#3-reproducción-multimedia)).
 
 ## 5.2 CODIFICADORES
-
 ```java
 Set<VideoCodec> videoCodecs = Container.MP4.video();         // WHAT EACH CONTAINER ACCEPTS; A TRACK THAT
 Set<AudioCodec> audioCodecs = Container.MP4.audio();         // DOESN'T FIT IS REFUSED BEFORE THE FILE IS TOUCHED
@@ -81,7 +74,6 @@ Cada codificador recibe un cuadro por llamada, en el formato de `Encoder.Video`,
 siempre van en aumento; cada cuadro dura hasta el siguiente. Alimenta cada codificador desde un solo hilo.
 
 ### Imágenes fijas y animadas
-
 PNG (escrito como APNG cuando recibe más de un cuadro) y GIF, sin _FFmpeg_. Aceptan cuadros RGBA, BGRA, RGB o GRAY.
 
 ```java
@@ -99,7 +91,6 @@ try (Encoder encoder = CodecsAPI.encoder(Container.GIF, Path.of("clip.gif"), gif
 ```
 
 ### Archivos de video
-
 MP4, MOV, MKV y WebM con _FFmpeg_, más Ogg sólo para audio. Aceptan cualquier `PixelFormat` sin comprimir.
 
 ```java

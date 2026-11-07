@@ -1,9 +1,8 @@
 # 4. UPLOADING AND DOWNLOADING FILES
-
 > [!WARNING]
-> The server speaks plain HTTP: put it behind your own HTTPS proxy when it faces the internet. It refuses to listen
-> beyond `127.0.0.1` with the default token, and changing the token on every server update keeps strangers from
-> uploading.
+> The server is plain HTTP: when it faces the internet, put it behind an HTTPS proxy. With the default token it
+> refuses to start beyond `127.0.0.1`: set your own and change it on every server update so no stranger can upload
+> files.
 
 > [!NOTE]
 > Configurable: `network.server`, `serverBindAddress`, `serverPort`, `remoteUrl`, `token`, `maxServerRequests`,
@@ -20,7 +19,6 @@ The optional file server stores the files your players upload and shares them wi
 Uploaded files land in `watermedia/files` under the server's working directory; delete them there to free space.
 
 ## 4.1 UPLOADS
-
 ```java
 NetworkAPI.UploadStatus status = NetworkAPI.upload(new File("clip.mp4"));
 // LATER, FROM A TICK OR A UI TIMER
@@ -35,7 +33,6 @@ if (status.completed()) {
 `displaySpeed()` follow the transfer, `cancel()` stops it and `error()` tells why one failed.
 
 ## 4.2 DOWNLOADS
-
 > [!NOTE]
 > Configurable: `network.timeout`, `maxRedirects` and `maxTextBytes`. See their comments in `config/watermedia.toml`.
 

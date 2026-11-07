@@ -1,9 +1,7 @@
 # 🦆 INTRODUCTION
 WATERMeDIA is a library with a multimedia API to play, decode, encode and handle video,
-audio and pictures. Using it is fairly simple if you've worked with libraries like ExoPlayer
-(on Android) or VLCJ, but here everything is far more focused, automated and ready to use,
-so you never deal with very advanced and technical details such as buffer counts, planes per frame,
-byte order or data strides.
+audio and pictures. If you've used _ExoPlayer_ or _VLCJ_ it will feel familiar, but here everything comes ready: you
+never fight with buffers, planes, byte order or strides.
 
 It resolves media links (YouTube, Twitch, direct files and many more), decodes them and hands the
 frames to your graphics engine (OpenGL, Vulkan, AWT, JavaFX) and the sound to your audio engine
@@ -18,8 +16,7 @@ Every example in this guide is an integration fragment: variables such as `rende
 > [!IMPORTANT]
 > This schema doesn't apply to experimental APIs or internal code
 
-A lot of devs use the base schema and most of them just stay for a long time on 0.x.y, classifying rewrites
-as patches; here the rule is water clear. This schema helps identify what bumping a number does
+Each number tells you what changed and whether it can break something.
 
 **BUMPING SCHEMA**
 ``X.Y.Z-<channel>.W``
@@ -27,19 +24,16 @@ as patches; here the rule is water clear. This schema helps identify what bumpin
 - ``Y``: Breaking changes: Refactors, renames, and API removals that might or will break your implementation
 - ``Z``: Hotfix, Enhancements, new API and deprecation Annotations, nothing breaking.
 - ``<channel>``: ALPHA or BETA channels, release doesn't use this version suffix
-  - Note: on some worst case scenarios, this suffix might be omitted on purpose, modloaders don't handle those
-    correctly and tend to break version ranges.
+  - Note: sometimes it's left out on purpose, because some modloaders break version ranges with it.
 - ``W``: ALPHA or BETA version drop, omitted when on the release channel
 
 This is a WARRANTY that NO BREAKING CHANGES WILL BE COMMITTED ON ``Z`` BUMPS, so it is safe for you to require
 watermedia in a range of ``[3.0.1,3.1)``
 
 # 🗺 INDEX
-
-Pick the path that matches what you're building; each one lists the sections it needs.
+Pick the path that matches what you're building.
 
 ## MINECRAFT: MODDERS ADDING VIDEO
-
 1. [Setup](EN-US-0-Setup#0-setup): add the dependency and respect the version range.
 2. [Software restrictions](EN-US-1-Startup#11-software-restrictions): supported Minecraft and loader versions.
 3. [Managing links](EN-US-2-Managing-links#2-managing-links): turn a link into media sources.
@@ -50,7 +44,6 @@ Pick the path that matches what you're building; each one lists the sections it 
 8. [Uploading and downloading files](EN-US-4-Uploading-and-downloading-files#4-uploading-and-downloading-files): share files through the file server.
 
 ## DESKTOP APPLICATIONS
-
 1. [Setup](EN-US-0-Setup#0-setup): Gradle dependencies, runtime libraries and [configuration](EN-US-0-Setup#02-configuration).
 2. [Startup](EN-US-1-Startup#1-startup): start WATERMeDIA once and show a loading screen.
 3. [Managing links](EN-US-2-Managing-links#2-managing-links) and [searching](EN-US-2-Managing-links#23-searching).
@@ -60,7 +53,6 @@ Pick the path that matches what you're building; each one lists the sections it 
 6. [Diagnostics and examples](EN-US-1-Startup#13-diagnostics-and-examples).
 
 ## CODE TOOLS
-
 Command-line tools, bots, converters and services that work without a window.
 
 1. [Setup](EN-US-0-Setup#0-setup) and [startup](EN-US-1-Startup#1-startup): what needs a start and what doesn't.
@@ -72,7 +64,6 @@ Command-line tools, bots, converters and services that work without a window.
 6. [Synchronized playback](EN-US-3-Playing-media#35-synchronized-playback): `ServerMediaPlayer` runs on servers too.
 
 ## AI AGENTS
-
 Read [startup](EN-US-1-Startup#1-startup), [public and internal packages](EN-US-1-Startup#12-public-and-internal-packages),
 [managing links](EN-US-2-Managing-links#2-managing-links), [creating and controlling a player](EN-US-3-Playing-media#31-creating-and-controlling-a-player) and
 [choosing engines](EN-US-3-Playing-media#33-choosing-engines) before writing integration code. These rules are hard requirements:

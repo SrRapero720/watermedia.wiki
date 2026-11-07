@@ -1,8 +1,7 @@
 # 4. 上传与下载文件
-
 > [!WARNING]
-> 服务器使用的是明文 HTTP：面向互联网时，请把它放在你自己的 HTTPS 代理后面。使用默认令牌时，它拒绝在 `127.0.0.1`
-> 以外的地址上监听；每次更新服务器时更换令牌，可以防止陌生人上传。
+> 服务器使用的是明文 HTTP：面向互联网时，请把它放在 HTTPS 代理后面。使用默认令牌时，它拒绝在 `127.0.0.1`
+> 以外的地址上启动：请设置你自己的令牌，并在每次更新服务器时更换它，这样陌生人就无法上传文件。
 
 > [!NOTE]
 > 可配置项：`network.server`、`serverBindAddress`、`serverPort`、`remoteUrl`、`token`、`maxServerRequests`、
@@ -18,7 +17,6 @@
 上传的文件存放在服务器工作目录下的 `watermedia/files` 中；在那里删除它们即可释放空间。
 
 ## 4.1 上传
-
 ```java
 NetworkAPI.UploadStatus status = NetworkAPI.upload(new File("clip.mp4"));
 // LATER, FROM A TICK OR A UI TIMER
@@ -33,7 +31,6 @@ if (status.completed()) {
 跟踪传输进度，`cancel()` 停止传输，`error()` 说明失败的原因。
 
 ## 4.2 下载
-
 > [!NOTE]
 > 可配置项：`network.timeout`、`maxRedirects` 和 `maxTextBytes`。请查看 `config/watermedia.toml` 中它们的注释。
 

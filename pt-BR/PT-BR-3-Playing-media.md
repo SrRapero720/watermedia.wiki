@@ -1,11 +1,9 @@
 # 3. REPRODUÇÃO DE MÍDIA
-
 > [!NOTE]
 > Configurável: `player.defaultQuality`, `player.cacheBudget`, `player.watertx.cache` e `player.watertx.texturesBudget`.
 > Veja os comentários deles em `config/watermedia.toml`.
 
 ## 3.1 CRIAÇÃO E CONTROLE DE UM PLAYER
-
 ```java
 MediaPlayer player = PlayerAPI.player(mrl, 0,
         () -> PlayerAPI.glEngine(renderThread, renderExecutor),
@@ -21,9 +19,8 @@ try {
 }
 ```
 
-`player` retorna null quando a fonte ainda está sendo buscada, o índice é inválido, o backend necessário está
-indisponível ou a construção lança uma `Exception`; um `Error` é propagado. Confira o status do MRL antes de decidir
-tentar de novo.
+`player` retorna null quando a fonte ainda está sendo resolvida, o índice não existe, o backend está faltando ou a
+construção lança uma `Exception` (já um `Error` é propagado). Confira o status do MRL antes de tentar de novo.
 
 - Os suppliers só rodam quando necessário, e as imagens nunca chamam o supplier de áudio.
 - Um supplier que retorna null omite aquela saída, como `() -> null` como engine gráfica para reprodução só de áudio.
@@ -32,9 +29,9 @@ tentar de novo.
 O `TxMediaPlayer` reproduz as imagens e animações suportadas, o `FFMediaPlayer` reproduz áudio e vídeo pelo _FFmpeg_, e
 o `ServerMediaPlayer` é um relógio de sincronização sem decodificação nem engines nativas.
 
-Os três players compartilham os mesmos controles. Os controles de reprodução retornam `true` quando a chamada teve
-efeito e `false` quando foi recusada: impossível naquele momento, depois de `release()` ou com uma velocidade fora do
-intervalo; as configurações de saída não retornam nada.
+Os três players compartilham os controles: eles retornam `true` quando a chamada teve efeito e `false` quando foi
+recusada (impossível naquele momento, já liberado ou com uma velocidade fora do intervalo). As configurações de saída
+não retornam nada.
 
 ```java
 // PLAY, PAUSE AND STOP
@@ -94,9 +91,8 @@ long texture = player.texture();                  // OPENGL TEXTURE NAME OR VULK
 player.release();                                 // IDEMPOTENT, LEAVES status() AT STOPPED; NEVER FROM A LISTENER OR PLAYBACK THREAD
 ```
 
-Chame `speed(...)` onde o contexto de áudio estiver atual: o relógio do player só segue uma taxa que a engine de áudio
-aceitou. A escala e o nível de detalhe funcionam nos layouts de pixel suportados, e as engines gráficas embutidas ainda
-não aceitam texturas BC comprimidas.
+Chame `speed(...)` com o contexto de áudio atual: o relógio só adota uma taxa que a engine de áudio aceitou. As engines
+gráficas embutidas ainda não aceitam texturas BC comprimidas.
 
 ```java
 final MediaPlayer.StatusListener playlist = new MediaPlayer.StatusListener() {
@@ -111,12 +107,10 @@ final MediaPlayer.StatusListener playlist = new MediaPlayer.StatusListener() {
 player.onStatus(playlist); // ADDING IT TWICE KEEPS IT ONCE
 ```
 
-- Um listener roda na thread que provocou a mudança, seja ela qual for: uma thread de reprodução, o ticker de
-  sincronização compartilhado, ou quem chamou `status()`, `time()` ou `texture()` em players de imagem cujo relógio
-  resolve o fim sob demanda.
-- Ele nunca roda enquanto o player segura um dos seus locks, nem numa thread de reprodução pela qual `release()` está
-  esperando. `release()` entrega o seu `STOPPED` quando termina e as engines já foram liberadas, então nada do player
-  continua pendente quando esse callback roda.
+- Um listener roda na thread que provocou a mudança: uma thread de reprodução, o ticker de sincronização ou, em imagens,
+  quem chamar `status()`, `time()` ou `texture()`.
+- Ele nunca roda enquanto o player segura um lock, nem numa thread pela qual `release()` está esperando. O `STOPPED` de
+  `release()` chega quando tudo já foi liberado, incluindo as engines.
 
 | Estado do player | Significado |
 | --- | --- |
@@ -129,16 +123,13 @@ player.onStatus(playlist); // ADDING IT TWICE KEEPS IT ONCE
 | `ENDED` | Chegou ao fim da mídia. |
 | `ERROR` | A reprodução encontrou uma falha. |
 
-`Status.allows(next)` diz se uma pausa, retomada, buffering, fim, parada ou falha pode levar um status direto para
-`next`. Iniciar, fazer seek e reiniciar seguem caminhos próprios: um player só sai de `LOADING` quando o pipeline dele
-abre (ou quando ele para ou falha), um seek em `ENDED` ou `STOPPED` o reinicia, e `STOPPED` não permite nenhuma mudança
-direta.
+`Status.allows(next)` diz se uma pausa, retomada, buffering, fim, parada ou falha pode levar direto para `next`.
+Iniciar, fazer seek e reiniciar seguem regras próprias: `LOADING` termina quando o pipeline abre (ou numa parada ou
+falha), um seek em `ENDED` ou `STOPPED` reinicia, e `STOPPED` não tem mudança direta.
 
 ## 3.2 FAIXAS DE ÁUDIO E IDIOMAS
-
-Vídeos dublados e arquivos com vários streams de áudio tocam o áudio original (ou padrão), a menos que você peça outra
-coisa. As plataformas listam as faixas de áudio separadas de uma fonte com a original primeiro, e dentro de um arquivo
-ou de um stream HLS vence o stream marcado como padrão.
+Vídeos dublados e arquivos com vários streams de áudio tocam o áudio original (ou o padrão do arquivo), a menos que você
+peça outro.
 
 ```java
 player.audioLanguage("es-MX"); // PREFERRED FROM THE NEXT START; null CLEARS IT
@@ -147,34 +138,30 @@ for (final MediaPlayer.AudioTrack track: player.audioTracks()) {
 }
 ```
 
-- A ordem de escolha é: a sua escolha em `audioTrack(...)`, depois `audioLanguage(...)`, depois a original (a primeira
-  faixa separada) ou, sem faixas separadas, o stream padrão do arquivo, e por fim o primeiro. Uma tag de idioma combina
-  primeiro com a mesma tag, depois com o mesmo idioma, então `es-MX` aceita `es-419`, `es` ou o `spa` que um arquivo
-  trouxer. Não existe idioma automático: sem `audioLanguage(...)` toca a original, nunca uma dublagem automática.
-- `audioTracks()` lista um `AudioTrack(track, stream, name, lang)` por stream de áudio: primeiro os da entrada
-  principal, depois cada faixa separada de `source().audioTracks()`. `track` é `AudioTrack.MAIN` ou o índice da faixa
-  separada, e `stream` é o índice do stream do _FFmpeg_ dentro dela.
-- Uma faixa separada que ainda não tocou aparece como uma entrada `provisional()` (`stream` é -1) montada com o nome e o
-  idioma da plataforma, então listar nunca abre todas as dublagens de antemão. Quando ela toca, os streams reais dela
-  tomam o seu lugar. A lista é um snapshot imutável que qualquer thread pode ler.
+- A ordem de escolha é: o que você pediu com `audioTrack(...)`, depois `audioLanguage(...)`, depois a original (ou o
+  stream padrão do arquivo) e, se não houver, o primeiro. `es-MX` escolhe `es-MX` primeiro, depois `es-419`, `es` ou
+  `spa`. Sem `audioLanguage(...)` toca a original, nunca uma dublagem automática.
+- `audioTracks()` lista um `AudioTrack(track, stream, name, lang)` por stream: primeiro os do arquivo principal, depois
+  os de cada faixa separada. `track` é `AudioTrack.MAIN` ou o índice da faixa separada, e `stream` é o índice do
+  _FFmpeg_ dentro dela.
+- Uma faixa separada que ainda não tocou aparece como uma entrada `provisional()` (`stream` é -1) com o nome e o idioma
+  da plataforma, então listar não abre todas as dublagens. Quando ela toca, os streams reais dela tomam o seu lugar. A
+  lista é imutável e qualquer thread pode lê-la.
 - `audioTrack(track)` retorna `true` quando a escolha mudou. Um player em execução reconstrói o pipeline no tempo atual
-  (uma transmissão ao vivo reinicia no ponto mais recente), e a escolha sobrevive a trocas de qualidade e reinícios.
-  `audioTrack()` retorna o que está tocando agora. Os players de imagem e de servidor, e os players sem engine de áudio,
-  não listam nada.
+  (uma transmissão ao vivo pula para o ponto mais recente), e a escolha sobrevive a trocas de qualidade e reinícios.
+  `audioTrack()` retorna o que está tocando agora. Os players de imagem, de servidor e sem áudio não listam nada.
 
 ## 3.3 ESCOLHA DE ENGINES
-
-O desenvolvimento em Vulkan vem primeiro; o OpenGL continua suportado como backend secundário. As decisões de backend
-ficam na sua camada de renderização.
+O Vulkan vem primeiro e o OpenGL continua suportado. Qual backend usar é decisão da sua camada de renderização.
 
 | Factory | Obrigação do host |
 | --- | --- |
-| `PlayerAPI.glEngine(renderThread, executor)` | O executor roda as tarefas na thread dona do contexto OpenGL e continua sendo processado a cada frame enquanto a reprodução ou a liberação puderem esperar por ele, e mais uma vez depois de `release()` também. Com os dois argumentos null, a thread que chama precisa ser dona do contexto. Nunca mova uma engine entre contextos. |
-| `PlayerAPI.vkEngine(context)` | Forneça um `VKContext` cujos objetos Vulkan e mecanismo de descarte durem mais que a engine: segure o `queueLock()` em volta dos seus próprios submits e presents, e rode os callbacks de `retire(...)` quando os seus frames em andamento terminarem (todos eles quando o dispositivo for embora). Para decodificar vídeo na GPU, veja [Decodificação com Vulkan](#decodificação-com-vulkan). |
+| `PlayerAPI.glEngine(renderThread, executor)` | O executor roda na thread do contexto OpenGL: execute as tarefas dele a cada frame, e mais uma vez depois de `release()`. Com os dois argumentos null, a thread que chama precisa ser dona do contexto. Nunca mova uma engine entre contextos. |
+| `PlayerAPI.vkEngine(context)` | Passe um `VKContext` que dure mais que a engine: segure o `queueLock()` em volta dos seus submits e presents, e rode os callbacks de `retire(...)` quando os seus frames em andamento terminarem (todos eles se o dispositivo for embora). Para decodificar na GPU, veja [Decodificação com Vulkan](#decodificação-com-vulkan). |
 | `PlayerAPI.awtEngine(onFrame)` | Pinte a imagem publicada a partir da UI AWT/Swing; passe o callback opcional para a thread da UI quando for preciso. |
 | `PlayerAPI.jfxEngine(onFrame)` | Precisa de um runtime do JavaFX 13+; vincule a imagem da engine à sua UI. Sem ele, a factory lança `IllegalStateException` em vez de um erro de linkage. |
-| `PlayerAPI.headlessEngine()` / `headlessEngine(preload)` | Captura os frames enviados a ela sem um contexto gráfico, útil para testes e processamento de imagem. Como toda engine e todo player de mídia, ela só existe num cliente; um servidor dedicado só pode criar relógios `ServerMediaPlayer`. |
-| `PlayerAPI.alEngine()` | O contexto OpenAL já está atual e continua válido nas threads que fazem o trabalho de áudio. |
+| `PlayerAPI.headlessEngine()` / `headlessEngine(preload)` | Captura frames sem um contexto gráfico, útil para testes e processamento de imagem. Como toda engine, ela só existe nos clientes; um servidor dedicado só cria relógios `ServerMediaPlayer`. |
+| `PlayerAPI.alEngine()` | O contexto OpenAL precisa estar atual nas threads de áudio. |
 | `PlayerAPI.alEngine(true)` | O mesmo contrato do OpenAL, tocando por sinks mono posicionais (pares estéreo e alto-falantes extras). |
 | `PlayerAPI.jsEngine()` | Há um dispositivo e uma linha do Java Sound disponíveis; sem áudio posicional. |
 
@@ -195,13 +182,12 @@ ficam na sua camada de renderização.
 >   sampling, filtragem linear e escritas de transferência, ou cai no fallback para BGRA. RGB sempre cai no fallback.
 > - **Decodificação na GPU:** veja [Decodificação com Vulkan](#decodificação-com-vulkan).
 
-As classes base das engines são seladas: a sua integração fornece contextos e executores do host, não implementações
-próprias de engine. As engines gerenciam os seus próprios recursos de reprodução, incluindo texturas, fontes de áudio e
-buffers.
+As engines são seladas: você traz os contextos e os executores, não engines próprias. Cada engine gerencia as suas
+texturas, fontes de áudio e buffers.
 
-Toda engine segue um mesmo ciclo de vida:
+Toda engine segue o mesmo ciclo de vida:
 
-- `release()` é idempotente, nunca pode rodar ao mesmo tempo que o player que alimenta a engine, e a deixa inerte:
+- `release()` é idempotente, nunca pode rodar ao mesmo tempo que o player que a alimenta, e deixa a engine inerte:
   `released()` é true e `texture()` retorna 0.
 - O player confere `supports(format, bits)` antes do upload e usa BGRA de 8 bits como fallback quando a engine recusa um
   layout.
@@ -209,9 +195,8 @@ Toda engine segue um mesmo ciclo de vida:
   frame continua na tela.
 - As engines de software e headless expõem um sentinela diferente de zero em vez de um handle da GPU, então só compare o
   handle com 0.
-- `PixelFormat.planeWidth`, `planeHeight`, `texelBytes` e `frameBytes` medem cada plano do `format()`, `width()`,
-  `height()` e `bits()` de uma engine, por exemplo para calcular o orçamento de memória dela. Planos com subamostragem
-  arredondam para cima como o _FFmpeg_, então tamanhos ímpares mantêm a última coluna e a última linha de croma.
+- `PixelFormat.planeWidth`, `planeHeight`, `texelBytes` e `frameBytes` medem cada plano de uma engine, por exemplo para
+  saber quanta memória ela usa. Eles arredondam para cima como o _FFmpeg_, então tamanhos ímpares não perdem croma.
 
 Tratamento de cor:
 
@@ -220,16 +205,15 @@ Tratamento de cor:
   pixels de largura e até 576 linhas de altura), BT.709 nos outros casos.
 - HDR PQ e HLG aparece como SDR, com as cores BT.2020 mapeadas para BT.709 e os realces comprimidos para que um pico de
   1000 nits chegue ao branco.
-- As engines num mesmo contexto OpenGL ou dispositivo Vulkan montam essa conversão uma vez e a compartilham. Ela vai
-  embora com o trabalho de liberação da última engine (a tarefa que `release()` coloca na fila do executor de
-  renderização do OpenGL, ou os callbacks de `VKContext.retire`), então libere todas as engines e deixe esse trabalho
-  rodar antes de destruir o contexto ou o dispositivo.
+- As engines num mesmo contexto ou dispositivo compartilham essa conversão, e ela vai embora com a última. Libere todas
+  as engines e deixe a limpeza delas rodar (no executor do OpenGL ou em `VKContext.retire`) antes de destruir o contexto
+  ou o dispositivo.
 - As engines de software recebem BGRA que o _FFmpeg_ converte com a matriz e o range declarados, sem tone mapping de
   HDR.
 
-O OpenAL precisa do seu contexto original atual em toda thread que conduz o player, incluindo o ticker de sincronização.
-A engine Java Sound serializa as suas próprias chamadas, então não precisa de lock extra, e reabre uma linha maior
-quando um bloco de áudio passa do buffer da linha, descartando o que a linha antiga ainda tinha.
+O OpenAL precisa do seu contexto atual em toda thread do player, incluindo o ticker de sincronização. O Java Sound não
+precisa de lock extra, e quando um bloco de áudio não cabe na linha, ele abre uma maior e descarta o que a antiga ainda
+tinha.
 
 > [!IMPORTANT]
 > **OpenAL:** áudio de 4, 6, 7 e 8 canais precisa de `AL_EXT_MCFORMATS` numa engine comum (as engines espaciais juntam
@@ -238,20 +222,16 @@ quando um bloco de áudio passa do buffer da linha, descartando o que a linha an
 > `AL_SOFT_source_latency`; sem elas, o áudio é convertido para o que o dispositivo toca. Os
 > [processadores de ambiente](#processadores-de-ambiente) que usam EFX precisam de `ALC_EXT_EFX`.
 
-O app standalone (abrindo o JAR do WATERMeDIA) renderiza com Vulkan, a menos que o usuário escolha OpenGL; quando o
-Vulkan não está disponível, ele roda aquela execução em OpenGL e mantém a escolha salva. `-Dwatermedia.engine=opengl` ou
-`-Dwatermedia.engine=vulkan` substitui a engine em uma execução sem salvar. O app guarda a sua engine, a escala da
-interface (`0` segue o monitor; caso contrário, um fator de 1 a 3 em passos de 0.25, exibido em Settings como `Auto`,
-`x1.0`, `x1.25` e assim por diante), o efeito CRT e o som de clique em `config/app.properties` dentro do seu diretório
-de trabalho.
+O app standalone (abrindo o JAR do WATERMeDIA) usa Vulkan, a menos que você escolha OpenGL, e quando o Vulkan não está
+disponível ele abre em OpenGL daquela vez sem mudar a sua escolha. `-Dwatermedia.engine=opengl` ou
+`-Dwatermedia.engine=vulkan` força a engine em uma execução. As configurações dele (engine, escala da interface, efeito
+CRT e som de clique) ficam salvas em `config/app.properties`.
 
 ### Decodificação com Vulkan
-
-Por padrão, `VKContext.deviceInfo()` retorna null e os vídeos são decodificados em outro lugar e depois enviados da RAM.
-Sobrescreva-o com o jeito como o seu dispositivo foi criado (a cadeia de features passada para `vkCreateDevice`, mantida
-alocada e sem mudanças enquanto o dispositivo existir, além das extensões de instância e de dispositivo ativadas e das
-filas criadas por família) e o _FFmpeg_ decodifica H.264, H.265 e AV1 com Vulkan Video, enquanto a engine faz o sampling
-das imagens decodificadas sem passar pela RAM.
+Por padrão, `VKContext.deviceInfo()` retorna null e o vídeo é enviado da RAM. Sobrescreva-o com o jeito como você criou
+o seu dispositivo (a cadeia de features passada para `vkCreateDevice`, que você não pode liberar nem mudar enquanto o
+dispositivo existir, as extensões de instância e de dispositivo ativadas e as filas criadas por família) e o _FFmpeg_
+decodifica H.264, H.265 e AV1 com Vulkan Video, sem passar pela RAM.
 
 > [!IMPORTANT]
 > A decodificação com Vulkan precisa de:
@@ -264,19 +244,17 @@ das imagens decodificadas sem passar pela RAM.
 
 Então o _FFmpeg_ decodifica em um de dois lugares:
 
-- **O seu dispositivo**, quando ele também tem filas que o _FFmpeg_ pode tomar para si: uma fila capaz de compute (que
-  também aceita transferências) diferente de `queue()`, mais uma fila de decodificação de vídeo, com `queue()` criada
-  por último em `queueFamily()`. Todas as outras filas de todas as famílias vão para o _FFmpeg_, que faz submits nelas a
-  partir das suas próprias threads, então enquanto existirem players você nunca toca nessas filas nem chama
-  `vkDeviceWaitIdle`; espere na sua própria fila em vez disso (`vkQueueWaitIdle` sob o `queueLock()`).
+- **O seu dispositivo**, quando ele tem filas sobrando para o _FFmpeg_: uma de compute (que também aceita
+  transferências) diferente de `queue()` e uma de decodificação de vídeo, com `queue()` criada por último em
+  `queueFamily()`. O _FFmpeg_ fica com todas as outras filas de cada família e faz submits nelas a partir das suas
+  threads, então enquanto existirem players não toque nelas nem chame `vkDeviceWaitIdle`; espere na sua fila
+  (`vkQueueWaitIdle` sob o `queueLock()`).
 - **Um gêmeo**, quando o seu dispositivo não tem essas filas, mas ativa `VK_KHR_external_memory_win32` e
   `VK_KHR_external_semaphore_win32` no Windows, ou `VK_KHR_external_memory_fd` e `VK_KHR_external_semaphore_fd` nos
-  outros sistemas. A engine cria um segundo dispositivo na mesma GPU com a sua cadeia de features e as suas extensões, o
-  _FFmpeg_ decodifica lá, e a engine importa cada imagem decodificada para o seu dispositivo. As suas filas continuam só
-  suas.
+  outros sistemas. A engine cria um segundo dispositivo na mesma GPU, o _FFmpeg_ decodifica lá e cada imagem é importada
+  para o seu dispositivo. As suas filas continuam só suas.
 
-Em qualquer um dos casos, libere todos os players antes de destruir o dispositivo ou a instância dele: o _FFmpeg_ os
-usa, incluindo o gêmeo, até o último decodificador dele acabar.
+Em qualquer um dos casos, libere todos os players antes de destruir o dispositivo ou a instância dele.
 
 > [!IMPORTANT]
 > Vídeos 4:2:2, 4:4:4 e de 12 bits só decodificam na GPU pela _libplacebo_, que transforma todo layout decodificado em
@@ -287,18 +265,13 @@ usa, incluindo o gêmeo, até o último decodificador dele acabar.
 > shaders.
 
 ## 3.4 ÁUDIO ESPACIAL
+Crie a engine com `PlayerAPI.alEngine(true)` antes de montar o player; o modo espacial fica fixo por toda a vida dela. O
+áudio estéreo e surround é juntado em estéreo (mono continua mono) e toca por sinks, que são fontes mono posicionais. O
+`alEngine()` comum toca tudo numa única fonte sem posição, e o Java Sound não tem áudio espacial (ele retorna `false`).
 
-Crie uma engine OpenAL com `PlayerAPI.alEngine(true)` antes de montar o player. O modo espacial fica fixo durante toda a
-vida da engine: o _FFmpeg_ junta as fontes estéreo e surround em estéreo (o canal central chega aos dois lados, fontes
-mono continuam mono) e a engine as toca por sinks, que são fontes mono posicionais. A factory comum `alEngine()` toca
-todos os canais numa única fonte seca e relativa ao listener, embora layouts que o dispositivo não consegue tocar ainda
-possam ser convertidos para a quantidade de canais mais próxima. O Java Sound retorna `false` nas atualizações espaciais
-e não expõe nenhuma fonte nativa.
-
-A engine começa com um sink, o primário, tocando áudio `Mix.MONO` seco e relativo ao listener. Passe um estado
-`SpatialAudio` para posicioná-lo no mundo, ou `null` para voltar à reprodução seca e relativa ao listener. Volume, mudo,
-velocidade, pausa e o acompanhamento do relógio (`sync`) não dependem das configurações espaciais e chegam a todos os
-sinks.
+A engine começa com um sink primário em `Mix.MONO`, sem posição. Passe um `SpatialAudio` para posicioná-lo no mundo, ou
+`null` para voltar à reprodução simples, sem posição nem efeitos. Volume, mudo, velocidade, pausa e `sync` chegam a
+todos os sinks.
 
 ```java
 import org.watermedia.api.player.SFXEngine.SpatialAudio;
@@ -310,29 +283,25 @@ final SpatialAudio position = new SpatialAudio(
 audio.spatialAudio(position);
 ```
 
-Crie a engine, atualize e libere no executor de som do host, com o contexto OpenAL original atual. O host é dono do
-dispositivo, do contexto e do listener, e eles precisam durar mais que todos os players que os usam.
+Crie, atualize e libere a engine no executor de som do host, com o contexto OpenAL dele atual. O dispositivo, o contexto
+e o listener são seus, e precisam durar mais que os players que os usam.
 
-- O `FFMediaPlayer` usa threads de reprodução privadas e, como a reprodução comum do `ALEngine`, atualmente precisa que
-  o contexto da fonte seja o contexto atual do processo nessas threads. Hosts que expõem o seu contexto de áudio só por
-  binding local de thread não são suportados: fazer o binding só na thread de som de quem chama não basta.
-- As operações nativas da engine rejeitam um contexto diferente ou ausente; elas nunca trocam nem recriam o contexto do
-  host.
+- O `FFMediaPlayer` usa as suas próprias threads, então o contexto precisa estar atual para o processo inteiro. Hosts
+  que o deixam atual só por thread (thread-local) não são suportados.
+- A engine rejeita um contexto diferente ou ausente, e nunca troca nem recria o seu.
 - Libere os players antes de recarregar um dispositivo e depois crie engines novas no novo contexto.
-- `FFMediaPlayer.release()` interrompe o pipeline de reprodução e espera ele terminar antes de apagar a fonte de áudio;
-  rode antes de o contexto ser destruído, nunca como callback desse pipeline.
+- `FFMediaPlayer.release()` interrompe o pipeline dele e espera ele terminar antes de apagar a fonte: chame antes de
+  destruir o contexto, nunca de um callback desse pipeline.
 
-O `SpatialAudio` valida posições finitas que caibam nos floats do OpenAL, `0 < referenceDistance < maxDistance` e um
-rolloff finito e não negativo; rolloff zero desliga a atenuação por distância. O modelo de distância do host decide como
-esses parâmetros atenuam o áudio, e a API nunca mexe no modelo de distância global, no listener nem na velocidade da
-fonte, então `maxDistance` não é um raio de silêncio universal em todos os modelos do OpenAL.
+O `SpatialAudio` rejeita posições que não cabem num float do OpenAL, qualquer coisa fora de
+`0 < referenceDistance < maxDistance` e um rolloff negativo (0 desliga a atenuação). Como ele atenua depende do modelo
+de distância do seu host; a API nunca mexe nele, no listener nem na velocidade da fonte, então `maxDistance` nem sempre
+significa silêncio.
 
 ### Sinks: pares estéreo e alto-falantes extras
-
-Uma única decodificação alimenta todos os sinks de uma engine espacial, então uma imagem estéreo ou um alto-falante
-colocado em outro lugar não custa um segundo download nem uma segunda decodificação. Cada sink toca um `ALEngine.Mix` do
-áudio decodificado: `LEFT`, `RIGHT` ou `MONO` (a média dos dois). Uma fonte mono toca as mesmas amostras em todas as
-mixagens, então um par estéreo nunca fica mudo com mídia mono.
+Uma única decodificação alimenta todos os sinks, então um par estéreo ou um alto-falante extra não custa um segundo
+download nem uma segunda decodificação. Cada sink toca um `ALEngine.Mix`: `LEFT`, `RIGHT` ou `MONO` (a média). Em mídia
+mono todas as mixagens soam iguais, então um par estéreo nunca fica mudo.
 
 ```java
 // A STEREO PICTURE: THE PRIMARY TURNS INTO THE LEFT EDGE AND A NEW SINK PLAYS THE RIGHT ONE
@@ -348,24 +317,20 @@ speaker.spatialAudio(new SpatialAudio(speakerX, speakerY, speakerZ, 8.0f, 64.0f,
 speaker.release();
 ```
 
-- O sink primário é dono de `player.audioSource()`. Ele conduz o relógio da mídia e vive tanto quanto a engine; o
-  `release()` dele retorna `false`. `player.sinks()` lista o primário primeiro, e `sinks()` e `addSink(...)` devolvem
-  uma lista vazia ou `null` sem uma engine OpenAL espacial.
-- Todos os sinks enfileiram as mesmas amostras, e play, pause, flush, velocidade e volume rodam como um único lote em
-  todos eles, então um par estéreo fica alinhado amostra por amostra. Adicionar um sink durante a reprodução, ou trocar
-  uma mixagem em mídia estéreo, reconstrói todas as filas na amostra do primário, o que pausa os sinks por mais ou menos
-  uma atualização do mixer.
-- Cada sink tem o seu próprio `spatialAudio(...)`: o adaptador de ambiente recebe a fonte daquele sink em `process` e
-  `reset`, e `sink.release()` faz o reset dele antes de apagar a fonte. Liberar o player libera todos os sinks.
-- Adicione, altere e libere sinks no executor de som do host com o contexto da engine atual, como em qualquer outra
-  atualização espacial. As consultas deles (`source()`, `mix()`, `spatialAudio()`, `released()`) não precisam de
-  contexto.
-- Um host pode adotar a fonte de um sink no seu próprio sistema de som e escrever o ganho, o pitch e a posição dela, mas
-  nunca pode tocar, enfileirar, desenfileirar ou apagar essa fonte: a engine é dona do transporte e dos buffers dela. Um
-  sink novo começa com o ganho e o pitch atuais da engine.
+- O sink primário é dono de `player.audioSource()`, controla o relógio e vive tanto quanto a engine (o `release()` dele
+  retorna `false`). `player.sinks()` lista o primário primeiro; sem uma engine OpenAL espacial, `sinks()` devolve uma
+  lista vazia e `addSink(...)` devolve `null`.
+- Todos os sinks enfileiram as mesmas amostras e são controlados juntos, então um par estéreo fica alinhado amostra por
+  amostra. Adicionar um sink durante a reprodução, ou trocar uma mixagem em mídia estéreo, realinha as filas com o
+  primário, com uma pausa mínima.
+- Cada sink tem o seu próprio `spatialAudio(...)`: o adaptador de ambiente recebe a fonte daquele sink, e
+  `sink.release()` faz o reset dele antes de apagar a fonte. Liberar o player libera todos os sinks.
+- Adicione, altere e libere sinks no executor de som com o contexto atual; as consultas deles (`source()`, `mix()`,
+  `spatialAudio()`, `released()`) não precisam dele.
+- Um host pode usar a fonte de um sink no seu sistema de som e mudar o ganho, o pitch e a posição dela, mas nunca tocar,
+  enfileirar, desenfileirar ou apagar essa fonte. Um sink novo começa com o ganho e o pitch da engine.
 
 ### Processadores de ambiente
-
 O último argumento de `SpatialAudio` é um `SpatialAudio.Environment` opcional que aplica os seus próprios efeitos, como
 oclusão ou reverb, a cada fonte OpenAL. É a porta de entrada para mods de som espacial: escreva um pequeno adaptador no
 seu mod que repasse cada fonte para eles, e carregue-o só quando esse mod estiver presente.
@@ -387,37 +352,27 @@ player.spatialAudio(new SpatialAudio(x, y, z, 8.0f, 64.0f, 1.0f, false, environm
 
 - Mantenha uma única instância estável do processador entre as atualizações, e chame `spatialAudio(...)` a partir do
   executor de som do host com o contexto atual.
-- Cada atualização restaura a posição original no mundo e limpa os filtros e envios auxiliares anteriores da fonte antes
-  de chamar `process`, então um processador pode mover `AL_POSITION` e precisa aplicar o ambiente completo em toda
-  chamada.
-- Limite a frequência das atualizações no host em vez de retornar antes da hora dentro do processador, e distribua
-  muitos players entre os ticks.
-- A engine apaga só a sua própria fonte e os seus buffers, nunca os filtros ou os slots de efeito do processador.
-- Se `process` ou `reset` lançar exceção, os efeitos da fonte são limpos e a exceção é propagada; um `reset` que falha
-  não consegue impedir que a fonte seja apagada durante a liberação.
-- `auxOnly = true` pede ao processador uma saída só refletida; isso não silencia o caminho direto por si só, então deixe
-  o player no mudo quando precisar de silêncio total.
-- O processador só roda durante as suas atualizações explícitas, nunca a partir do loop de decodificação ou de
-  reprodução do _FFmpeg_. O posicionamento básico funciona sem EFX; um processador que usa EFX precisa de um dispositivo
-  que o exponha.
+- Antes de cada `process`, a posição é restaurada e os filtros e envios da fonte são limpos, então você pode mover
+  `AL_POSITION`, mas precisa aplicar o ambiente completo em toda chamada.
+- Limite a frequência das atualizações no host (não retornando antes da hora dentro do processador) e distribua muitos
+  players entre os ticks.
+- A engine apaga só a sua fonte e os seus buffers, nunca os filtros ou os slots de efeito do processador.
+- Se `process` ou `reset` lançar exceção, os efeitos são limpos e a exceção segue adiante; um `reset` que falha não
+  impede que a fonte seja apagada na liberação.
+- `auxOnly = true` pede uma saída só refletida, mas não silencia o caminho direto: deixe o player no mudo quando
+  precisar de silêncio total.
+- O processador só roda nas suas atualizações, nunca a partir da decodificação. O posicionamento básico não precisa de
+  EFX; um processador que usa EFX precisa de um dispositivo que o tenha.
 
 ### Verificação
-
-O `SpatialAudioTest` cobre a rejeição de argumentos inválidos, as coordenadas e a atenuação reais das fontes OpenAL, a
-restauração da origem nos callbacks, a limpeza de efeitos, o tratamento de exceções, contextos que não batem e chamadas
-tardias depois da liberação. Ele também gera um WAV estéreo e o toca pelo `FFMediaPlayer`, conferindo que a
-decodificação estéreo chega a todos os sinks como PCM mono em buffers OpenAL reais. O `ALSinkTest` cobre o conjunto de
-sinks, as mixagens em todos os tipos de amostra, os controles em lote, o backpressure, os sinks que entram na amostra do
-primário e a recuperação de underrun. Os testes de dispositivo precisam de um dispositivo de saída OpenAL, e os casos de
+O `SpatialAudioTest` e o `ALSinkTest` testam o áudio espacial e os sinks contra o OpenAL real: argumentos, atenuação,
+ambientes, exceções, contextos, mixagens e underruns. Eles precisam de um dispositivo de saída OpenAL, e os casos de
 decodificação também precisam dos nativos do _FFmpeg_.
 
 ## 3.5 REPRODUÇÃO SINCRONIZADA
-
-`PlayerAPI.serverPlayer()` monta um `ServerMediaPlayer`, um relógio sem mídia nem engines que roda em qualquer um dos
-lados. Ele cuida da matemática do tempo: início, pausa, seek, velocidade, repetição e a volta do loop ou a transição
-para `ENDED` rodam no relógio do sistema, e toda mudança bem-sucedida incrementa `revision()`. O host cuida de todo o
-resto: quem pode conduzir o relógio, como os snapshots dele chegam aos clientes e onde a posição dele é salva. Engines e
-players não têm construtores públicos: toda instância vem da `PlayerAPI`.
+`PlayerAPI.serverPlayer()` monta um `ServerMediaPlayer`, um relógio sem mídia nem engines que roda nos dois lados. Ele
+acompanha o tempo (início, pausa, seek, velocidade, repetição e fim) e toda mudança incrementa `revision()`. O resto é
+com você: quem conduz o relógio, como os snapshots chegam aos clientes e onde você salva a posição.
 
 ```java
 ServerMediaPlayer clock = PlayerAPI.serverPlayer();
@@ -434,29 +389,24 @@ o relógio a partir daí. A cada 50 ms ele:
 - Espelha o status do snapshot: início, pausa e parada. Um snapshot `BUFFERING`, que só um snapshot montado à mão traz,
   segura como uma pausa.
 - Adota a repetição e a velocidade dele.
-- Puxa a reprodução de volta com um `seekQuick` de frequência limitada quando `drift()` passa de `tolerance(ms)` (um
-  segundo por padrão).
+- Corrige com um `seekQuick` (de frequência limitada) quando `drift()` passa de `tolerance(ms)` (um segundo por padrão).
 
-O último snapshot recebido sempre vence, então envie-os na ordem em que o relógio os produziu. `authority()` retorna
-esse snapshot, `authorityTime()` extrapola onde o relógio está agora e `following()` diz se um player está seguindo um.
-A correção nunca ajusta a velocidade de reprodução; ela é pulada enquanto o player carrega ou faz buffering e pega o
-caminho mais curto ao redor do limite do loop em mídia que se repete.
+O último snapshot recebido sempre vence, então envie-os em ordem. `authority()` retorna esse snapshot, `authorityTime()`
+estima onde o relógio está agora e `following()` diz se o player está seguindo um. A correção nunca mexe na velocidade,
+é pulada enquanto carrega ou faz buffering, e em mídia que se repete pega o caminho mais curto ao redor do loop.
 
-Um controle chamado num player que está seguindo é aplicado na hora e desfeito pelo próximo tick que discordar, então
-encaminhe os controles do usuário para o relógio pelos seus próprios pacotes e deixe o snapshot levar o resultado.
-Avançar frame a frame é recusado enquanto ele segue, e volume, mudo, escala e áudio espacial sempre ficam locais.
+Um controle num player que segue o relógio é desfeito no próximo tick, então envie os controles do usuário para o
+relógio pelos seus pacotes e deixe o snapshot trazer o resultado. Avançar frame a frame é recusado, e volume, mudo,
+escala e áudio espacial sempre ficam locais.
 
-O relógio segura a posição (zero depois de `start()`) até `syncDuration(ms)` ou `live(true)` dizer em qual linha do
-tempo ele roda. Informe a duração uma vez a partir de um cliente que abriu a fonte (o primeiro valor positivo vale por
-toda a vida do relógio, e valores diferentes depois são ignorados), e restaure uma posição salva com `syncTime(ms)`
-depois de iniciar o relógio, já que `start()` recomeça do zero. `canSeek()` é false e `seek(...)` retorna `false` até
-que uma duração seja conhecida, e sempre numa sessão ao vivo. `release()` congela a posição e deixa o relógio em
-`STOPPED` com uma nova revisão, então salve e envie esse último snapshot antes de descartá-lo, senão os players
-continuam extrapolando o anterior. Libere cada player quando a sessão do host dele terminar.
+O relógio segura a posição (zero depois de `start()`) até `syncDuration(ms)` ou `live(true)` dizer o que está tocando.
+Envie a duração uma vez a partir de um cliente que abriu a fonte (o primeiro valor positivo vence), e restaure uma
+posição salva com `syncTime(ms)` depois de `start()`, que começa do zero. Sem duração, ou ao vivo, não há seek
+(`canSeek()` é false). `release()` congela a posição e deixa o relógio em `STOPPED`: envie esse último snapshot antes de
+descartá-lo, senão os clientes ficam com o anterior. Libere cada player quando a sessão dele terminar.
 
 ### Formato do snapshot
-
 `MediaPlayer.PlayerState` é um record big-endian fixo de 27 bytes (versão, revisão, status, tempo, duração, velocidade,
-flags). `PlayerState.read(ByteBuffer)` consome só esses bytes e deixa os dados seguintes para o seu transporte; a ordem
-de bytes do próprio buffer não importa, e um payload rejeitado deixa a posição intacta. Confira quem enviou um snapshot
-no seu transporte: a biblioteca nunca identifica os peers.
+flags). `PlayerState.read(ByteBuffer)` lê só esses bytes, seja qual for a ordem do buffer, e deixa o resto para o seu
+transporte; quando ele rejeita um snapshot, a posição do buffer não se mexe. Confira você mesmo quem enviou cada
+snapshot: a biblioteca não identifica ninguém.

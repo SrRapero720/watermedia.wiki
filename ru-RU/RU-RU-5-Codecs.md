@@ -1,5 +1,4 @@
 # 5. КОДЕКИ
-
 > [!WARNING]
 > Экспериментально: `decode`, `reader`, `sniff` и `encoder` могут измениться в любом обновлении, поэтому пока не
 > используйте их в своих модах (см. [публичные и внутренние пакеты](RU-RU-1-Startup#12-публичные-и-внутренние-пакеты)).
@@ -8,13 +7,11 @@
 > Настраивается: `codecs.maxImageSourceSize`, `codecs.png.failOnCorruptedData`, `codecs.png.useBKGDChunk`,
 > `codecs.svg.maxSize` и `codecs.vp8.brokenTokens`. Смотрите их комментарии в `config/watermedia.toml`.
 
-`CodecsAPI` выдаёт декодер (`ImageReader`) и энкодер (`Encoder`). Изображения, статичные или анимированные, используют
-наши собственные кодеки на чистой Java и не требуют ни запуска, ни _FFmpeg_; видео проходит через _FFmpeg_.
+`CodecsAPI` выдаёт декодер (`ImageReader`) и энкодер (`Encoder`). Изображения используют наши кодеки на чистой Java, без
+запуска и без _FFmpeg_; видео проходит через _FFmpeg_.
 
 ## 5.1 ДЕКОДЕРЫ
-
 ### Статичные изображения
-
 PNG, JPEG, WebP, SVG и Netpbm.
 
 ```java
@@ -28,7 +25,6 @@ ImageData rgba = CodecsAPI.decode(bytes, PixelFormat.RGBA);  // ASK FOR BGRA, RG
 ```
 
 ### Анимированные изображения
-
 GIF, APNG и анимированный WebP. Ридер проходит по кадрам один за другим, а не держит их все в памяти.
 
 ```java
@@ -47,7 +43,6 @@ try (ImageReader reader = CodecsAPI.reader(buffer)) {        // DON'T CHANGE buf
 ```
 
 ### Любое изображение
-
 ```java
 MediaType type = CodecsAPI.sniff(buffer);                    // IMAGE, VIDEO, AUDIO... FROM THE FIRST BYTES
 ImageMetadata info = reader.metadata();                      // ON AN OPEN READER: title(), authors()... AND value(CodecsAPI.METAKEY_EXIF)
@@ -66,12 +61,10 @@ try {
 рисуют.
 
 ### Видео
-
 Видео и аудио декодируются внутри плееров: создайте плеер через `PlayerAPI.player` (см.
 [воспроизведение медиа](RU-RU-3-Playing-media#3-воспроизведение-медиа)).
 
 ## 5.2 ЭНКОДЕРЫ
-
 ```java
 Set<VideoCodec> videoCodecs = Container.MP4.video();         // WHAT EACH CONTAINER ACCEPTS; A TRACK THAT
 Set<AudioCodec> audioCodecs = Container.MP4.audio();         // DOESN'T FIT IS REFUSED BEFORE THE FILE IS TOUCHED
@@ -81,7 +74,6 @@ Set<AudioCodec> audioCodecs = Container.MP4.audio();         // DOESN'T FIT IS R
 микросекундах; каждый кадр длится до следующего. Передавайте данные каждому энкодеру из одного потока.
 
 ### Статичные и анимированные изображения
-
 PNG (записывается как APNG, если получает больше одного кадра) и GIF, без _FFmpeg_. Они принимают кадры RGBA, BGRA, RGB
 или GRAY.
 
@@ -100,7 +92,6 @@ try (Encoder encoder = CodecsAPI.encoder(Container.GIF, Path.of("clip.gif"), gif
 ```
 
 ### Видеофайлы
-
 MP4, MOV, MKV и WebM через _FFmpeg_, плюс Ogg только для аудио. Они принимают любой несжатый `PixelFormat`.
 
 ```java

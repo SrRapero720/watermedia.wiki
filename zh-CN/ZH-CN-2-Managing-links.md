@@ -1,5 +1,4 @@
 # 2. 管理链接
-
 > [!NOTE]
 > 可配置项：`platforms.allowMatureContent`、`searchLimit`、`searchCleanupInterval`、`biliBiliCookie` 和
 > `player.mrlCleanupInterval`。请查看 `config/watermedia.toml` 中它们的注释。
@@ -8,7 +7,6 @@ MRL（Multimedia Resource Location，多媒体资源位置）会把任何链接�
 每个源都带有自己的画质、音轨和元数据。它在后台解析，并保留在缓存中。
 
 ## 2.1 解析链接
-
 ```java
 MRL mrl = PlayerAPI.mrl("https://example.com/movie.mp4");    // A WEB LINK, A FILE UNDER THE WORKING DIRECTORY OR A water:// LINK
 MRL[] queue = PlayerAPI.preload(firstUri, secondUri);        // START RESOLVING SEVERAL AT ONCE
@@ -41,11 +39,10 @@ List<Track> dubs = video.audioTracks();                      // SEPARATE AUDIO T
 MediaPlayer player = PlayerAPI.player(mrl, 1, gfx, sfx);     // PLAY THE SOURCE AT INDEX 1 (SEE PLAYING MEDIA)
 ```
 
-当服务器返回错误状态、网页或脚本时，直链会解析失败；HLS 播放列表会作为一个视频打开，IPTV
+当服务器返回错误状态或非媒体响应时，直链会解析失败；HLS 播放列表会作为一个视频打开，IPTV
 播放列表则每个频道对应一个媒体源。
 
 ## 2.2 平台
-
 以下平台的链接开箱即可解析：
 
 - 📺 YouTube、Twitch、Kick、BiliBili、Odysee、D.tube、VidLii
@@ -83,7 +80,6 @@ PlatformAPI.register(new Platform() {
 你的平台发生的其他任何失败同样是 `PlatformException`；相册或播放列表会跳过出错的条目，而不是整体失败。
 
 ## 2.3 搜索
-
 YouTube（需要 Binaries）、Twitch、Kick 和 Imgur 支持按关键词搜索，你的平台只要重写 `search(query, limit)` 就能加入它们。
 
 ```java
@@ -95,11 +91,9 @@ for (final PlatformResult hit: results) {
 List<PlatformResult> fresh = PlatformAPI.search("lofi", true); // ASK THE PLATFORMS AGAIN INSTEAD OF THE CACHE
 ```
 
-新的查询会替换正在进行的查询；如果某个查询看起来像是上一个查询还在输入中，它会稍等片刻，等待下一次按键。Twitch 和 Kick
-只列出当前正在直播的频道。
+新的查询会替换上一个查询；用户还在输入时，它会稍等片刻，等待下一次按键。Twitch 和 Kick 只列出正在直播的频道。
 
 ## 2.4 WATER 协议
-
 ```java
 PlayerAPI.mrl("water://local/config/song.mp3");              // ./config/song.mp3, RESOLVED AGAINST THE WORKING DIRECTORY
 PlayerAPI.mrl("water://remote/xyz12345");                    // A FILE ON YOUR FILE SERVER (SEE UPLOADING AND DOWNLOADING FILES)
@@ -109,12 +103,10 @@ PlayerAPI.mrl("water://global/abcd6789");                    // A FILE ON OUR GL
 远程（remote）和全局（global）链接携带的是服务器分配的文件 ID，而不是文件夹路径。
 
 ## 2.5 HTTPS 信任与凭据
+对于 Java 已经信任的证书，HTTPS 都开箱即用，而且这项校验永远不会关闭。
 
-对于 Java 已经信任的任何证书，HTTPS 都开箱即用。播放时会用 WATERMeDIA 启动时读取的 JVM
-信任库校验每一张证书，而且这项校验永远不会关闭。
-
-要使用自签名证书或你自己的证书颁发机构，请把它导入一个信任库，并在 WATERMeDIA 启动之前让 Java 指向它（在 Minecraft
-中，把同样的 `-D` 选项加到启动器的 JVM 参数里）：
+使用自签名证书或你自己的证书颁发机构？把它导入一个信任库，并在 WATERMeDIA 启动之前让 Java 指向它（在 Minecraft
+上，把同样的 `-D` 选项放进启动器的 JVM 参数）：
 
 ```shell
 keytool -importcert -alias my-server -file my-server.crt -keystore my-truststore.jks -storepass changeit -noprompt
@@ -123,5 +115,6 @@ java -Djavax.net.ssl.trustStore=my-truststore.jks -Djavax.net.ssl.trustStorePass
 
 - 空的或损坏的信任库会导致 _FFmpeg_ 无法启动，所以在修复之前视频都不可用。
 - 自定义的 _FFmpeg_ 构建需要与内置构建相同的 TLS 支持。
-- 登录用的请求头和 Cookie（`Authorization`、`Cookie`、`X-WaterMedia-Token`）只会发送给第一个请求的服务器，
-  绝不会发给重定向到的其他服务器；而且重定向只能指向 http 或 https 链接。
+- 登录用的请求头和
+  Cookie（`Authorization`、`Cookie`、`X-WaterMedia-Token`）绝不会跟随重定向发给其他服务器，而且重定向只会指向 http 或
+  https 链接。

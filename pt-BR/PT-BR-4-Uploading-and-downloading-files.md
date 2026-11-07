@@ -1,9 +1,8 @@
 # 4. UPLOAD E DOWNLOAD DE ARQUIVOS
-
 > [!WARNING]
-> O servidor fala HTTP puro: coloque-o atrás do seu próprio proxy HTTPS quando ele ficar exposto à internet. Ele se
-> recusa a escutar além de `127.0.0.1` com o token padrão, e trocar o token a cada atualização do servidor impede que
-> estranhos façam upload.
+> O servidor é HTTP puro: quando ele ficar exposto à internet, coloque-o atrás de um proxy HTTPS. Com o token padrão,
+> ele se recusa a iniciar além de `127.0.0.1`: defina o seu próprio e troque-o a cada atualização do servidor para que
+> nenhum estranho possa enviar arquivos.
 
 > [!NOTE]
 > Configurável: `network.server`, `serverBindAddress`, `serverPort`, `remoteUrl`, `token`, `maxServerRequests`,
@@ -21,7 +20,6 @@ Os arquivos enviados vão parar em `watermedia/files` dentro do diretório de tr
 liberar espaço.
 
 ## 4.1 UPLOADS
-
 ```java
 NetworkAPI.UploadStatus status = NetworkAPI.upload(new File("clip.mp4"));
 // LATER, FROM A TICK OR A UI TIMER
@@ -36,7 +34,6 @@ if (status.completed()) {
 `displaySpeed()` acompanham a transferência, `cancel()` a interrompe e `error()` diz por que um deles falhou.
 
 ## 4.2 DOWNLOADS
-
 > [!NOTE]
 > Configurável: `network.timeout`, `maxRedirects` e `maxTextBytes`. Veja os comentários deles em
 > `config/watermedia.toml`.
