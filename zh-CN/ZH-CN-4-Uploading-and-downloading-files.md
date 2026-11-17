@@ -14,6 +14,10 @@
 3. 在服务器和每个客户端上，把 `network.remoteUrl` 指向服务器的公网地址和端口。
 4. 给服务器和每个客户端设置相同的自定义 `network.token`。
 
+启动时，服务器会检查自己的端口：它在 `serverBindAddress` 上必须空闲，并且 `network.remoteUrl`
+必须由这同一台服务器应答。任一检查失败（端口被占用或未开放、`remoteUrl` 填错、路由器不支持 NAT
+回环）时，服务器保持关闭，日志会说明原因。
+
 上传的文件存放在服务器工作目录下的 `watermedia/files` 中；在那里删除它们即可释放空间。
 
 ## 4.1 上传
@@ -29,6 +33,10 @@ if (status.completed()) {
 
 `NetworkAPI.upload` 在后台上传，并为每个文件返回一个 `UploadStatus`：`percentage()` 和 `displaySpeed()`
 跟踪传输进度，`cancel()` 停止传输，`error()` 说明失败的原因。
+
+`NetworkAPI.serverEnabled()` 告诉你文件服务器是否已启动。运行它的主机会立即得到 true；其他主机会在后台请求
+`network.remoteUrl`，在服务器应答之前得到 false。一旦为 true 就保持 true，所以在提供上传之前，请从 tick
+或界面定时器中查询它。
 
 ## 4.2 下载
 > [!NOTE]

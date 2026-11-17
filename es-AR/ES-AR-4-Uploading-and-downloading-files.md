@@ -16,6 +16,10 @@ El servidor de archivos opcional guarda los archivos que suben tus jugadores y l
 3. Apuntá `network.remoteUrl` a la dirección pública y al puerto del servidor, en el servidor y en cada cliente.
 4. Dale al servidor y a cada cliente el mismo `network.token` personalizado.
 
+Al arrancar, el servidor revisa su puerto: tiene que estar libre en `serverBindAddress`, y `network.remoteUrl` tiene
+que responder desde este mismo servidor. Si una revisión falla (puerto ocupado o cerrado, `remoteUrl` equivocado, un
+router sin NAT loopback), el servidor queda apagado y el log dice por qué.
+
 Los archivos subidos quedan en `watermedia/files` dentro del directorio de trabajo del servidor; borralos de ahí para
 liberar espacio.
 
@@ -32,6 +36,10 @@ if (status.completed()) {
 
 `NetworkAPI.upload` sube en segundo plano y devuelve un `UploadStatus` por archivo: `percentage()` y `displaySpeed()`
 siguen la transferencia, `cancel()` la frena y `error()` te dice por qué falló una.
+
+`NetworkAPI.serverEnabled()` te dice si el servidor de archivos está levantado. El equipo que lo aloja recibe true
+enseguida; los demás consultan `network.remoteUrl` en segundo plano y reciben false hasta que el servidor responde. Una
+vez en true queda así, así que consultalo desde un tick o un temporizador de la interfaz antes de ofrecer subidas.
 
 ## 4.2 DESCARGAS
 > [!NOTE]
