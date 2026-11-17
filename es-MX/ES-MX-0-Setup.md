@@ -100,6 +100,6 @@ cada campo. Los valores predeterminados funcionan de fábrica, los campos que se
 inicio, y cuando un backend parece no estar disponible, este archivo es el primer lugar que debes revisar.
 
 - `codecs.*`: _FFmpeg_, la decodificación por hardware y los decodificadores de imágenes.
-- `player.*`: la calidad predeterminada y las cachés.
+- `player.*`: la calidad predeterminada, las cachés y las listas de sitios.
 - `platforms.*`: el contenido maduro, la búsqueda y las cuentas de plataformas.
 - `network.*`: el servidor de archivos y las solicitudes web.

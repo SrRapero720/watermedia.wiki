@@ -97,7 +97,7 @@ The defaults work out of the box, fields read at startup apply on the next launc
 file is the first place to check.
 
 - `codecs.*`: _FFmpeg_, hardware decoding and the picture decoders.
-- `player.*`: the default quality and the caches.
+- `player.*`: the default quality, the caches and the site lists.
 - `platforms.*`: mature content, search and platform accounts.
 - `network.*`: the file server and web requests.
 

@@ -20,7 +20,8 @@ try {
 ```
 
 `player` devuelve null si la fuente todavía se resuelve, el índice no existe, falta el backend o la construcción lanza
-una `Exception` (un `Error` sí se propaga). Mirá el estado del MRL antes de reintentar.
+una `Exception` (un `Error` sí se propaga). Mirá el estado del MRL antes de reintentar. Acá se vuelven a chequear las
+listas de sitios, así que un link que ya rechacen deja su MRL en `BLOCKED`.
 
 - Los suppliers corren solo cuando hace falta, y las imágenes nunca llaman al supplier de audio.
 - Un supplier que devuelve null omite esa salida, como `() -> null` como motor gráfico para reproducir solo audio.

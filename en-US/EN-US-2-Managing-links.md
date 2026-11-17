@@ -1,7 +1,8 @@
 # 2. MANAGING LINKS
 > [!NOTE]
-> Configurable: `platforms.allowMatureContent`, `searchLimit`, `searchCleanupInterval`, `biliBiliCookie` and
-> `player.mrlCleanupInterval`. See their comments in `config/watermedia.toml`.
+> Configurable: `platforms.allowMatureContent`, `searchLimit`, `searchCleanupInterval`, `biliBiliCookie`,
+> `player.mrlCleanupInterval`, `player.whitelist.*` and `player.blacklist.*`. See their comments in
+> `config/watermedia.toml`.
 
 An MRL (Multimedia Resource Location) turns any link into the media it holds: one or more sources, each with its
 qualities, audio tracks and metadata. It resolves in the background and stays cached.
@@ -15,7 +16,7 @@ MRL[] queue = PlayerAPI.preload(firstUri, secondUri);        // START RESOLVING 
 switch (mrl.status()) {
     case FETCHING -> { }                                     // STILL RESOLVING
     case LOADED -> play(mrl);                                // READY TO PLAY
-    case BLOCKED -> showMatureWarning();                     // MATURE CONTENT WHILE IT'S NOT ALLOWED
+    case BLOCKED -> showBlocked(mrl.exception());            // MATURE CONTENT OR A SITE THE LISTS REFUSE
     case ERROR -> showError(mrl.exception());                // WHY IT FAILED; A MALFORMED LINK STARTS HERE
     case EXPIRED, FORGOTTEN -> mrl = mrl.reload();           // STALE OR EVICTED: KEEP THE HANDLE reload() RETURNS
 }
@@ -41,6 +42,11 @@ MediaPlayer player = PlayerAPI.player(mrl, 1, gfx, sfx);     // PLAY THE SOURCE 
 
 A direct link fails when the server answers with an error status or a response that isn't media; HLS playlists open as
 one video and IPTV playlists as one source per channel.
+
+A `BLOCKED` link says why through `mrl.exception()`: a `MatureContentException` for mature content while it's off, a
+`WhitelistException` for a site the whitelist doesn't allow, or a `BlacklistException` for a site the blacklist forbids.
+The site lists read only the link as you wrote it, before any platform or request touches it, so the servers a platform
+streams from are never checked, and `water://global` links always pass.
 
 ## 2.2 PLATFORMS
 Links from these platforms resolve out of the box:

@@ -99,6 +99,6 @@ acima de cada campo. Os valores padrão funcionam de cara, os campos lidos na in
 execução, e quando um backend parece indisponível, este arquivo é o primeiro lugar para conferir.
 
 - `codecs.*`: o _FFmpeg_, a decodificação por hardware e os decodificadores de imagem.
-- `player.*`: a qualidade padrão e os caches.
+- `player.*`: a qualidade padrão, os caches e as listas de sites.
 - `platforms.*`: conteúdo adulto, busca e contas de plataformas.
 - `network.*`: o servidor de arquivos e as requisições web.

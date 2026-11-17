@@ -100,6 +100,6 @@ arriba de cada campo. Los valores por defecto andan de una, los campos que se le
 inicio, y cuando un backend parece no estar disponible, este archivo es el primer lugar donde fijarse.
 
 - `codecs.*`: _FFmpeg_, la decodificación por hardware y los decodificadores de imágenes.
-- `player.*`: la calidad por defecto y las cachés.
+- `player.*`: la calidad por defecto, las cachés y las listas de sitios.
 - `platforms.*`: contenido para adultos, búsqueda y cuentas de plataformas.
 - `network.*`: el servidor de archivos y las solicitudes web.
