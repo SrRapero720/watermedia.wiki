@@ -70,7 +70,7 @@ The _FFmpeg_ natives cover these platforms; pictures decode everywhere Java runs
 
 > [!NOTE]
 > Configurable: `codecs.ffmpeg.disable`, `customPath`, `hardwareAccel`, `analyzeDuration`, `probeSize`,
-> `trackPacketReads`, `cache` and `cacheMaxResponse`. See their comments in `config/watermedia.toml`.
+> `cache` and `cacheMaxResponse`. See their comments in `config/watermedia.toml`.
 
 _WATERMeDIA: Binaries_ loads with WATERMeDIA and prepares the natives before the network, the codecs and the player.
 
@@ -82,10 +82,20 @@ _WATERMeDIA: Binaries_ loads with WATERMeDIA and prepares the natives before the
 - _yt-dlp_ and _BotGuard_ download on first use and are verified before they run. The system properties
   `watermedia.ytdlp.binary` and `watermedia.botguard.binary` point at your own executables instead.
 
-For your own custom _FFmpeg_ build, put the folder with its native libraries (not an `ffmpeg.exe`) in
-`codecs.ffmpeg.customPath`. Any license or version works, as long as it brings compatible JNI bindings and the same TLS
-support as the bundled one (see [HTTPS trust and credentials](EN-US-2-Managing-links#25-https-trust-and-credentials)). WATERMeDIA only
-verifies the integrity of the bundled natives.
+For your own _FFmpeg_ build (a _GPL_ one with _x264_, for example), put the folder with its shared libraries in
+`codecs.ffmpeg.customPath`. It needs every library WATERMeDIA loads, from one _FFmpeg_ 9 build: `avutil-61`,
+`swresample-7`, `avcodec-63`, `avformat-63`, `swscale-10` and `avfilter-12` (`.dll` files on Windows, `libavutil.so.61`
+or `libavutil.61.dylib` and so on elsewhere). Then it loads in one of two ways:
+
+- Libraries alone: they run under the bindings of _WATERMeDIA: Binaries_, so nothing gets compiled. This works on
+  Windows and Linux, and a Windows build needs Vulkan and every other DLL it uses on the `PATH`.
+- A complete native set: the libraries plus every `jni*` file of their JavaCPP bindings, built from the same presets as
+  WATERMeDIA. It loads on its own on any platform, even without Binaries.
+
+A folder missing a library or holding only part of the `jni*` files is skipped with a warning, and the bundled build
+loads. Builds without the WATERMeDIA network patches refuse links that need cookies or a login (see
+[HTTPS trust and credentials](EN-US-2-Managing-links#25-https-trust-and-credentials)). WATERMeDIA only verifies the integrity of the bundled
+natives.
 
 ## 0.2 CONFIGURATION
 > [!NOTE]

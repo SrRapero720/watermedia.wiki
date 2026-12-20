@@ -123,7 +123,9 @@ java -Djavax.net.ssl.trustStore=my-truststore.jks -Djavax.net.ssl.trustStorePass
 ```
 
 - An empty or broken truststore keeps _FFmpeg_ from starting, so video stays off until it's fixed.
-- A custom _FFmpeg_ build needs the same TLS support as the bundled one.
+- A custom _FFmpeg_ build may check HTTPS with its own certificates instead of Java's (a _Schannel_ build trusts the
+  Windows store). Without the WATERMeDIA network patches it refuses links that need cookies or a login, since it could
+  send them to another server.
 - Login headers and cookies (`Authorization`, `Cookie`, `X-WaterMedia-Token`) never follow a redirect to another
   server, and redirects only go to http or https links.
 

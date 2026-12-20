@@ -120,7 +120,8 @@ java -Djavax.net.ssl.trustStore=my-truststore.jks -Djavax.net.ssl.trustStorePass
 ```
 
 - 空的或损坏的信任库会导致 _FFmpeg_ 无法启动，所以在修复之前视频都不可用。
-- 自定义的 _FFmpeg_ 构建需要与内置构建相同的 TLS 支持。
+- 自定义的 _FFmpeg_ 构建可能用它自己的证书而不是 Java 的证书来校验 HTTPS（_Schannel_ 构建信任 Windows
+  证书存储）。没有 WATERMeDIA 网络补丁时，它会拒绝需要 Cookie 或登录的链接，因为它可能把这些信息发给其他服务器。
 - 登录用的请求头和
   Cookie（`Authorization`、`Cookie`、`X-WaterMedia-Token`）绝不会跟随重定向发给其他服务器，而且重定向只会指向 http 或
   https 链接。

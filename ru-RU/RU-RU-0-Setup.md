@@ -72,7 +72,7 @@ dependencies {
 
 > [!NOTE]
 > Настраивается: `codecs.ffmpeg.disable`, `customPath`, `hardwareAccel`, `analyzeDuration`, `probeSize`,
-> `trackPacketReads`, `cache` и `cacheMaxResponse`. Смотрите их комментарии в `config/watermedia.toml`.
+> `cache` и `cacheMaxResponse`. Смотрите их комментарии в `config/watermedia.toml`.
 
 _WATERMeDIA: Binaries_ загружается вместе с WATERMeDIA и подготавливает нативные библиотеки до сети, кодеков и плеера.
 
@@ -86,8 +86,18 @@ _WATERMeDIA: Binaries_ загружается вместе с WATERMeDIA и по
   `watermedia.ytdlp.binary` и `watermedia.botguard.binary` позволяют указать вместо них ваши собственные исполняемые
   файлы.
 
-Для своей сборки _FFmpeg_ укажите в `codecs.ffmpeg.customPath` папку с её нативными библиотеками (а не `ffmpeg.exe`).
-Подойдёт любая лицензия и версия, если у сборки есть совместимые JNI-биндинги и такая же поддержка TLS, как у встроенной
+Для своей сборки _FFmpeg_ (например, _GPL_ с _x264_) укажите в `codecs.ffmpeg.customPath` папку с её разделяемыми
+библиотеками. Нужны все библиотеки, которые загружает WATERMeDIA, из одной сборки _FFmpeg_ 9: `avutil-61`,
+`swresample-7`, `avcodec-63`, `avformat-63`, `swscale-10` и `avfilter-12` (файлы `.dll` в Windows, `libavutil.so.61`
+или `libavutil.61.dylib` и т. д. в остальных системах). Дальше папка загружается одним из двух способов:
+
+- Только библиотеки: они работают с биндингами _WATERMeDIA: Binaries_, так что компилировать ничего не нужно. Это
+  работает в Windows и Linux, а сборке для Windows нужен Vulkan и все остальные её DLL в `PATH`.
+- Полный нативный набор: библиотеки и все файлы `jni*` их биндингов JavaCPP, собранные из тех же пресетов, что и
+  WATERMeDIA. Он загружается сам на любой платформе, даже без Binaries.
+
+Папка без какой-либо библиотеки или только с частью файлов `jni*` пропускается с предупреждением, и загружается
+встроенная сборка. Сборки без сетевых патчей WATERMeDIA отказываются открывать ссылки, которым нужны cookie или вход
 (см. [Доверие HTTPS и учётные данные](RU-RU-2-Managing-links#25-доверие-https-и-учётные-данные)). WATERMeDIA проверяет целостность только у
 встроенных нативных библиотек.
 
